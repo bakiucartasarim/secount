@@ -11,7 +11,7 @@ armatüre bağlar ve biçimli Excel verir. Çizime hiçbir şey yazmaz.
 ## Kullanım
 
 1. `NETLOAD` → `SeCount.dll`
-2. `KESIF` yazın.
+2. `KESIF` yazın: panel sola yapışır, sürükleyip sağa alınabilir ya da yüzdürülebilir. (`KESIFP`: ayrı pencere)
 3. **+ Bölge ekle** ya da **Çokgen** ile bölgeyi çerçeveleyip adını yazın (Enter = otomatik ad).
 4. **Excel'e aktar**
 

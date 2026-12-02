@@ -7,6 +7,7 @@ using GrxCAD.DatabaseServices;
 using GrxCAD.EditorInput;
 using GrxCAD.Geometry;
 using GrxCAD.Runtime;
+using GrxCAD.Windows;
 using CadApp = GrxCAD.ApplicationServices.Application;
 
 [assembly: CommandClass(typeof(SeCount.Komutlar))]
@@ -60,10 +61,47 @@ namespace SeCount
             return p;
         }
 
-        static Panel pencerePanel;
+        static Panel pencerePanel, paletPanel;
+        static PaletteSet palet;
         static System.Windows.Window pencere;
 
+        // Properties gibi kenara yapisan panel
         [CommandMethod("KESIF", CommandFlags.Session)]
+        public void PaletAc()
+        {
+            bool ilk = palet == null;
+            if (ilk)
+            {
+                paletPanel = YeniPanel();
+                var tasiyici = new System.Windows.Forms.Integration.ElementHost
+                {
+                    Dock = System.Windows.Forms.DockStyle.Fill,
+                    BackColor = System.Drawing.Color.White,
+                    Child = paletPanel.Gorunum
+                };
+                var kutu = new System.Windows.Forms.UserControl
+                {
+                    BackColor = System.Drawing.Color.White, Size = new System.Drawing.Size(390, 720)
+                };
+                kutu.Controls.Add(tasiyici);
+                palet = new PaletteSet("SeCount", new Guid("2B6E0C74-58B1-4D0A-9E6F-1C6A5D3F7B10"));
+                palet.Style = PaletteSetStyles.ShowCloseButton | PaletteSetStyles.ShowAutoHideButton |
+                              PaletteSetStyles.ShowPropertiesMenu | PaletteSetStyles.Snappable;
+                palet.DockEnabled = DockSides.Left | DockSides.Right;
+                palet.Add("SeCount", kutu);
+                palet.MinimumSize = new System.Drawing.Size(320, 480);
+                palet.Size = new System.Drawing.Size(390, 720);
+                palet.KeepFocus = true;
+            }
+            if (pencere != null) pencere.Hide();
+            panel = paletPanel;
+            palet.Visible = true;
+            if (ilk) palet.Dock = DockSides.Left;
+            Tazele();
+        }
+
+        // Yedek: ayri pencere
+        [CommandMethod("KESIFP", CommandFlags.Session)]
         public void PencereAc()
         {
             if (pencere == null)
@@ -78,6 +116,7 @@ namespace SeCount
                 System.Windows.Forms.Integration.ElementHost.EnableModelessKeyboardInterop(pencere);
                 pencere.Closing += (o, e) => { e.Cancel = true; pencere.Hide(); };
             }
+            if (palet != null) palet.Visible = false;
             panel = pencerePanel;
             pencere.Show();
             Tazele();
