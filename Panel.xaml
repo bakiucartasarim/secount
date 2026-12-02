@@ -1,0 +1,91 @@
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#1B1F27" Foreground="#E8EAED" FontFamily="Segoe UI" FontSize="12.5">
+  <UserControl.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#2A303C"/><Setter Property="Foreground" Value="#E8EAED"/>
+      <Setter Property="Padding" Value="10,6"/><Setter Property="Margin" Value="0,0,6,6"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.82"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="DataGridColumnHeader">
+      <Setter Property="Background" Value="#262C37"/><Setter Property="Foreground" Value="#9AA4B2"/>
+      <Setter Property="Padding" Value="8,5"/><Setter Property="FontSize" Value="11"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style TargetType="DataGridCell">
+      <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="8,4"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="DataGridCell">
+          <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter VerticalAlignment="Center"/></Border></ControlTemplate></Setter.Value></Setter>
+      <Style.Triggers><Trigger Property="IsSelected" Value="True">
+        <Setter Property="Background" Value="#3A4357"/><Setter Property="Foreground" Value="White"/></Trigger></Style.Triggers>
+    </Style>
+    <Style TargetType="DataGrid">
+      <Setter Property="Background" Value="#20252F"/><Setter Property="RowBackground" Value="#20252F"/>
+      <Setter Property="AlternatingRowBackground" Value="#232934"/><Setter Property="Foreground" Value="#E8EAED"/>
+      <Setter Property="BorderThickness" Value="0"/><Setter Property="GridLinesVisibility" Value="None"/>
+      <Setter Property="HeadersVisibility" Value="Column"/><Setter Property="AutoGenerateColumns" Value="False"/>
+      <Setter Property="CanUserAddRows" Value="False"/><Setter Property="CanUserDeleteRows" Value="False"/>
+      <Setter Property="CanUserResizeRows" Value="False"/><Setter Property="SelectionMode" Value="Single"/>
+    </Style>
+    <Style x:Key="Sag" TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/></Style>
+    <Style x:Key="SagK" TargetType="TextBlock" BasedOn="{StaticResource Sag}">
+      <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#F5B544"/></Style>
+  </UserControl.Resources>
+  <Grid Margin="10">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="170"/>
+      <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <StackPanel Margin="0,0,0,10">
+      <TextBlock Text="AYDINLATMA KEŞFİ" FontSize="16" FontWeight="Bold" Foreground="#F5B544"/>
+      <TextBlock x:Name="Cizim" Foreground="#9AA4B2" FontSize="11" TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+    <WrapPanel Grid.Row="1">
+      <Button x:Name="Ekle" Content="+ Bölge ekle" Background="#F5B544" Foreground="#1B1F27" FontWeight="SemiBold"/>
+      <Button x:Name="Cokgen" Content="Çokgen"/>
+      <Button x:Name="Sil" Content="Bölgeyi çıkar"/>
+      <Button x:Name="Cerceve" Content="Çerçeveler"/>
+      <Button x:Name="Yenile" Content="Yeniden oku"/>
+    </WrapPanel>
+    <DataGrid x:Name="Bolgeler" Grid.Row="2">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Width="28" IsReadOnly="True"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+          <Border Width="10" Height="10" CornerRadius="3" Background="{Binding Renk}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+        <DataGridTextColumn Header="BÖLGE" Width="*" Binding="{Binding Ad}"/>
+        <DataGridTextColumn Header="ARMATÜR" Width="84" Binding="{Binding Adet, Mode=OneWay}" IsReadOnly="True" ElementStyle="{StaticResource SagK}"/>
+      </DataGrid.Columns>
+    </DataGrid>
+    <UniformGrid Grid.Row="3" Columns="3" Margin="0,10">
+      <Border Background="#20252F" CornerRadius="6" Padding="10,6" Margin="0,0,5,0"><StackPanel>
+        <TextBlock Text="ARMATÜR" FontSize="10" Foreground="#9AA4B2"/><TextBlock x:Name="KToplam" Text="0" FontSize="20" FontWeight="Bold"/></StackPanel></Border>
+      <Border Background="#20252F" CornerRadius="6" Padding="10,6" Margin="3,0"><StackPanel>
+        <TextBlock Text="KİTLİ" FontSize="10" Foreground="#9AA4B2"/><TextBlock x:Name="KKitli" Text="0" FontSize="20" FontWeight="Bold" Foreground="#F5B544"/></StackPanel></Border>
+      <Border Background="#20252F" CornerRadius="6" Padding="10,6" Margin="5,0,0,0"><StackPanel>
+        <TextBlock Text="ŞÜPHELİ KİT" FontSize="10" Foreground="#9AA4B2"/><TextBlock x:Name="KSupheli" Text="0" FontSize="20" FontWeight="Bold" Foreground="#FF7A70"/></StackPanel></Border>
+    </UniformGrid>
+    <DataGrid x:Name="Pozlar" Grid.Row="4" IsReadOnly="True">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="POZ" Width="*" Binding="{Binding Poz}"/>
+        <DataGridTextColumn Header="KİTSİZ" Width="64" Binding="{Binding Kitsiz}" ElementStyle="{StaticResource Sag}"/>
+        <DataGridTextColumn Header="KİTLİ" Width="58" Binding="{Binding Kitli}" ElementStyle="{StaticResource Sag}"/>
+        <DataGridTextColumn Header="TOPLAM" Width="70" Binding="{Binding Toplam}" ElementStyle="{StaticResource SagK}"/>
+      </DataGrid.Columns>
+    </DataGrid>
+    <TextBlock x:Name="Uyari" Grid.Row="5" TextWrapping="Wrap" Foreground="#FFB4AD" FontSize="11.5" Margin="0,8"/>
+    <WrapPanel Grid.Row="6">
+      <Button x:Name="ExcelB" Content="Excel'e aktar" Background="#2E8B57" FontWeight="SemiBold"/>
+      <Button x:Name="Goster" Content="Çizimde seç"/>
+      <Button x:Name="SupheliB" Content="Şüpheliye git"/>
+    </WrapPanel>
+  </Grid>
+</UserControl>

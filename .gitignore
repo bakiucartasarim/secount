@@ -1,0 +1,8 @@
+*.dll
+*.exe
+*.pdb
+*.xlsx
+*.csv
+*.dwg
+*.bak
+V00/
