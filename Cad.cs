@@ -63,7 +63,7 @@ namespace SeCount
         static Panel pencerePanel;
         static System.Windows.Window pencere;
 
-        [CommandMethod("SECOUNT", CommandFlags.Session)]
+        [CommandMethod("KESIF", CommandFlags.Session)]
         public void PencereAc()
         {
             if (pencere == null)

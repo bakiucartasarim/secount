@@ -1,5 +1,5 @@
 ;;; KESIF.lsp - GstarCAD / AutoCAD aydinlatma kesif araci
-;;; Komut: KESIF
+;;; Komut: KESIFL
 ;;; Bolge (kat) cerceveletir, kat carpani sorar, armaturleri kitli/kitsiz sayar,
 ;;; CSV (Excel) yazar. Cizimde hicbir nesneyi degistirmez.
 
@@ -124,7 +124,7 @@
                 (list (car q) (cadr q) 0.0)
                 (list (car p) (cadr q) 0.0))))
 
-(defun c:KESIF (/ *error* ks-cache ks-kat ks-sup ss i n e d ad tur m oge gizli
+(defun c:KESIFL (/ *error* ks-cache ks-kat ks-sup ss i n e d ad tur m oge gizli
                   bozuk bolge p q pts ad2 carp done icerik say satir f dosya
                   top disi cak ss2 v)
 
@@ -248,5 +248,5 @@
         (princ "\nTum kitler armature baglandi."))))
   (princ))
 
-(princ "\nKESIF yuklendi. Komut: KESIF")
+(princ "\nKESIF yuklendi. Komut: KESIFL")
 (princ)

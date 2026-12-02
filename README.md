@@ -11,7 +11,7 @@ armatüre bağlar ve biçimli Excel verir. Çizime hiçbir şey yazmaz.
 ## Kullanım
 
 1. `NETLOAD` → `SeCount.dll`
-2. `SECOUNT` yazın.
+2. `KESIF` yazın.
 3. **+ Bölge ekle** ya da **Çokgen** ile bölgeyi çerçeveleyip adını yazın (Enter = otomatik ad).
 4. **Excel'e aktar**
 
@@ -28,4 +28,4 @@ armatüre bağlar ve biçimli Excel verir. Çizime hiçbir şey yazmaz.
 ## LISP yardımcıları
 
 - `HizliBenzer.lsp`: `HS` (benzerleri seç), `HSE` (iki bloğun benzerlerini birlikte seç)
-- `KESIF.lsp`: panelin LISP yedeği, komut `KESIF`
+- `KESIF.lsp`: panelin LISP yedeği, komut `KESIFL`
