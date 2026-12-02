@@ -1,0 +1,40 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="clr-namespace:System;assembly=mscorlib"
+        Title="SeCount - Çizimdeki bloklar" Width="560" Height="620" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="#FFFFFF" Foreground="#1F2937"
+        FontFamily="Segoe UI" FontSize="12.5">
+  <Window.Resources>
+    <x:Array x:Key="Turler" Type="{x:Type s:String}">
+      <s:String>Armatür</s:String><s:String>Kendinden kitli</s:String><s:String>Kit</s:String>
+      <s:String>Ek</s:String><s:String>Sayma</s:String>
+    </x:Array>
+    <Style x:Key="Sag" TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,10,0"/></Style>
+    <Style x:Key="Orta" TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="8,0"/></Style>
+  </Window.Resources>
+  <Grid Margin="12">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <TextBlock TextWrapping="Wrap" Foreground="#6B7280" Margin="0,0,0,8"
+               Text="Her bloğun nasıl sayılacağını seçin. Tanımlar kaydedilir, aynı adlar diğer çizimlerde de tanınır."/>
+    <DataGrid x:Name="Liste" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+              CanUserResizeRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeight="30"
+              HorizontalGridLinesBrush="#E2E8F0" Background="#FFFFFF" AlternatingRowBackground="#F8FAFC" BorderBrush="#E2E8F0">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="BLOK" Width="*" IsReadOnly="True" Binding="{Binding Ad}" ElementStyle="{StaticResource Orta}"/>
+        <DataGridTextColumn Header="ADET" Width="70" IsReadOnly="True" Binding="{Binding Adet}" ElementStyle="{StaticResource Sag}"/>
+        <DataGridTemplateColumn Header="NASIL SAYILSIN" Width="150" SortMemberPath="Secim">
+          <DataGridTemplateColumn.CellTemplate><DataTemplate>
+            <ComboBox ItemsSource="{StaticResource Turler}" SelectedItem="{Binding Secim, UpdateSourceTrigger=PropertyChanged}"
+                      VerticalAlignment="Center" Margin="4,0"/>
+          </DataTemplate></DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+      <Button x:Name="Vazgec" Content="Vazgeç" Padding="14,6" Margin="0,0,8,0" IsCancel="True"/>
+      <Button x:Name="Kaydet" Content="Kaydet" Padding="14,6" FontWeight="SemiBold" Background="#F5B544" IsDefault="True"/>
+    </StackPanel>
+  </Grid>
+</Window>

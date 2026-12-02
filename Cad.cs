@@ -132,7 +132,7 @@ namespace SeCount
         static void Oku(Durum d)
         {
             var db = Doc.Database;
-            d.Ogeler = new List<Oge>(); d.Gizli = 0; d.Bozuk = 0;
+            d.Ogeler = new List<Oge>(); d.Gizli = 0; d.Bozuk = 0; d.Eski = false;
             using (var t = db.TransactionManager.StartTransaction())
             {
                 var ms = (BlockTableRecord)t.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
@@ -176,7 +176,7 @@ namespace SeCount
             try
             {
                 var d = AktifDurum();
-                if (d.Ogeler == null) Oku(d);
+                if (d.Ogeler == null || d.Eski) { Oku(d); d.Hesapla(); }
                 is_(d, ed);
             }
             catch (System.Exception x) { ed.WriteMessage("\nSeCount hatası: " + x.Message); }
@@ -341,6 +341,83 @@ namespace SeCount
                 if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
                 ExcelYaz.Yaz(dlg.FileName, ad, d.Bolgeler, d.Sonuc, true);
                 ed.WriteMessage("\nYazıldı: " + dlg.FileName);
+            });
+        }
+
+        static void TanimDegisti(Durum d)
+        {
+            foreach (var t in durumlar.Values) t.Eski = true;
+            Oku(d);
+            d.Hesapla();
+        }
+
+        static void Tanit(string tur)
+        {
+            Calistir((d, ed) =>
+            {
+                var l = new Dictionary<string, string>();
+                while (true)
+                {
+                    var o = new PromptEntityOptions("\n" + tur + " olarak sayılacak bloğu seçin <Enter = bitir>: ");
+                    o.SetRejectMessage("\nBu bir blok değil.");
+                    o.AddAllowedClass(typeof(BlockReference), true);
+                    o.AllowNone = true;
+                    var r = ed.GetEntity(o);
+                    if (r.Status != PromptStatus.OK) break;
+                    using (var t = Doc.Database.TransactionManager.StartTransaction())
+                    {
+                        var ad = BlokAdi((BlockReference)t.GetObject(r.ObjectId, OpenMode.ForRead), t);
+                        if (ad.StartsWith("*")) ed.WriteMessage("\nAdsız blok tanıtılamaz.");
+                        else { l[ad] = tur; ed.WriteMessage("\n" + ad + " → " + tur); }
+                        t.Commit();
+                    }
+                }
+                if (l.Count == 0) return;
+                Tanimlar.Ayarla(l);
+                TanimDegisti(d);
+            });
+        }
+
+        [CommandMethod("SC_ARMTANIT", CommandFlags.NoPaperSpace)]
+        public void ArmTanit() { Tanit(Tanimlar.Armatur); }
+
+        [CommandMethod("SC_KITTANIT", CommandFlags.NoPaperSpace)]
+        public void KitTanit() { Tanit(Tanimlar.Kit); }
+
+        [CommandMethod("SC_BLOKLAR")]
+        public void Bloklar()
+        {
+            Calistir((d, ed) =>
+            {
+                var adet = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                var db = Doc.Database;
+                using (var t = db.TransactionManager.StartTransaction())
+                {
+                    var ms = (BlockTableRecord)t.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
+                    foreach (ObjectId id in ms)
+                    {
+                        var br = t.GetObject(id, OpenMode.ForRead) as BlockReference;
+                        if (br == null) continue;
+                        var ad = BlokAdi(br, t);
+                        if (ad.StartsWith("*")) continue;
+                        int n;
+                        adet.TryGetValue(ad, out n);
+                        adet[ad] = n + 1;
+                    }
+                    t.Commit();
+                }
+                if (adet.Count == 0) { ed.WriteMessage("\nÇizimde blok yok."); return; }
+                var b = new BlokPencere(adet);
+                new System.Windows.Interop.WindowInteropHelper(b.Pencere).Owner = CadApp.MainWindow.Handle;
+                b.Pencere.Loaded += (o, e) =>
+                {
+                    var h = System.Windows.PresentationSource.FromVisual(b.Pencere) as System.Windows.Interop.HwndSource;
+                    if (h != null) h.CompositionTarget.RenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+                };
+                b.Pencere.ShowDialog();
+                if (!b.Kaydedildi) return;
+                b.Uygula();
+                TanimDegisti(d);
             });
         }
 

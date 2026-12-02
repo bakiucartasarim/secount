@@ -20,11 +20,13 @@ armatüre bağlar ve biçimli Excel verir. Çizime hiçbir şey yazmaz.
 - **HS / HSE:** örnek nesnelerin benzerlerini / gösterilen iki bloğun benzerlerini birlikte seçer (LISP gerekmez).
 - **Mükerrere git / Fazlaları seç:** üst üste binen blokları gösterir / fazlaları seçer (silmez).
 - **Sayımdan düş, Farklı katman dahil, Tolerans:** mükerrer sayım seçenekleri.
+- **Armatür tanıt / Kit tanıt:** tıklanan bloğun adı o türde sayılır. **Blok listesi:** bütün bloklar; Armatür, Kendinden kitli,
+  Kit, Ek, Sayma seçilir. Tanımlar `%APPDATA%\SeCount\tanimlar.txt` dosyasında saklanır.
 - **Yeniden oku:** çizim değiştiyse blokları tekrar okur.
 
 ## Kurallar
 
-- Armatür blokları adı `L<no>` veya `ÖZ<no>` ile başlayanlardır; kit bloğu adında `ACİL AYD` ve `KİT` geçendir.
+- Tanıtılmamış bloklarda: armatür blokları adı `L<no>` veya `ÖZ<no>` ile başlayanlardır; kit bloğu adında `ACİL AYD` ve `KİT` geçendir.
 - Kit–armatür en fazla merkez uzaklığı 150 birimdir (`Motor.cs`, `Mesafe`).
 - L2 kitliler "sensörlü kitli" sayılır; varlık sensörü toplamından düşülür.
 

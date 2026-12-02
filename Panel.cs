@@ -12,6 +12,7 @@ namespace SeCount
         public List<Oge> Ogeler;
         public List<Bolge> Bolgeler = new List<Bolge>();
         public Sonuc Sonuc = new Sonuc();
+        public bool Eski;      // blok tanimlari degisti, yeniden okunmali
         public int Gizli, Bozuk, SupheliSira, UstusteSira;
         public void Hesapla()
         {
@@ -47,7 +48,7 @@ namespace SeCount
                 Gorunum = (UserControl)XamlReader.Load(s);
             bolgeler = Bul<DataGrid>("Bolgeler");
             pozlar = Bul<DataGrid>("Pozlar");
-            foreach (var ad in new[] { "Ekle", "Cokgen", "Sil", "Cerceve", "Yenile", "ExcelB", "Goster", "SupheliB", "HS", "HSE", "Mukerrer", "Fazla" })
+            foreach (var ad in new[] { "Ekle", "Cokgen", "Sil", "Cerceve", "Yenile", "ExcelB", "Goster", "SupheliB", "HS", "HSE", "Mukerrer", "Fazla", "ArmTanit", "KitTanit", "Bloklar" })
             {
                 var k = ad;
                 Bul<Button>(ad).Click += (o, e) =>
@@ -117,6 +118,8 @@ namespace SeCount
             int fazla = s.Fazlalar.Count;
             Bul<TextBlock>("KMukerrer").Text = fazla.ToString();
             var u = new List<string>();
+            if (Durum.Ogeler != null && Durum.Ogeler.Count == 0)
+                u.Add("⚠ Bu çizimde tanınan blok yok. Blok listesi ile armatürleri tanıtın.");
             if (fazla > 0) u.Add(fazla + " mükerrer blok " + (Motor.Ayar.MukerrerDus ? "sayımdan düşüldü." : "SAYIMA DAHİL."));
             int ck = s.Ustusteler.Count(t => t.Tur == Motor.Cakisma), yk = s.Ustusteler.Count(t => t.Tur == Motor.Yakin);
             if (ck > 0) u.Add("⚠ " + ck + " yerde farklı pozlar üst üste (sayıldı).");

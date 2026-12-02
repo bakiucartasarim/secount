@@ -74,7 +74,17 @@ namespace SeCount
                     .Replace('Ş', 'S').Replace('Ç', 'C').Replace('Ğ', 'G').Trim();
         }
 
+        // Once kullanici tanimi, yoksa ad kurali
         public static Tur TurBul(string ad)
+        {
+            var t = Tanimlar.Bul(ad);
+            return t == Tanimlar.Armatur || t == Tanimlar.Kitli ? Tur.Armatur
+                 : t == Tanimlar.Kit ? Tur.Kit : t == Tanimlar.Ek ? Tur.Ek : Tur.Yok;
+        }
+
+        static bool KendindenKitli(string ad) { return Tanimlar.Bul(ad) == Tanimlar.Kitli; }
+
+        public static Tur TurKural(string ad)
         {
             var s = Sade(ad);
             if (s.Contains("ACIL AYD") && s.Contains("KIT")) return Tur.Kit;
@@ -99,7 +109,7 @@ namespace SeCount
         // Once en yakin cift: bir kit yalnizca bir armature baglanir
         static HashSet<Oge> KitBagla(List<Oge> icerik, Sonuc s)
         {
-            var arm = icerik.Where(o => o.Tur == Tur.Armatur).OrderBy(o => o.X).ToList();
+            var arm = icerik.Where(o => o.Tur == Tur.Armatur && !KendindenKitli(o.Ad)).OrderBy(o => o.X).ToList();
             var xs = arm.Select(o => o.X).ToArray();
             var ciftler = new List<Tuple<double, Oge, Oge>>();
             var kitler = icerik.Where(o => o.Tur == Tur.Kit).ToList();
@@ -217,6 +227,7 @@ namespace SeCount
                     if (o.Tur == Tur.Kit) continue;
                     Satir r;
                     if (o.Tur == Tur.Ek && Sensor(o.Ad)) { sen++; r = al(SensorHam, SensorHam, false, true); }
+                    else if (KendindenKitli(o.Ad)) r = al(o.Ad, o.Ad, true, false);
                     else if (kitli.Contains(o))
                     {
                         bool l = L2(o.Ad);

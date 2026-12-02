@@ -44,7 +44,8 @@
     <Style x:Key="SagK" TargetType="TextBlock" BasedOn="{StaticResource Sag}">
       <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#B45309"/></Style>
   </UserControl.Resources>
-  <Grid Margin="10">
+  <ScrollViewer x:Name="Kaydirma" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="10">
+  <Grid Height="{Binding ViewportHeight, ElementName=Kaydirma}" MinHeight="800">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="120"/>
       <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
@@ -72,6 +73,16 @@
           <Button x:Name="HSE" Style="{StaticResource Komut}" ToolTip="İki blok göster, ikisinin benzerlerini birlikte seç">
             <StackPanel><TextBlock Text="HSE" FontWeight="Bold" Foreground="#B45309" HorizontalAlignment="Center"/>
               <TextBlock Text="Blok + kit seç" FontSize="10" Foreground="#6B7280"/></StackPanel></Button>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="8,6,2,2" Margin="0,0,0,8">
+      <StackPanel>
+        <TextBlock Text="BLOK TANIMLARI" FontSize="10" Foreground="#6B7280" Margin="0,0,0,5"/>
+        <WrapPanel>
+          <Button x:Name="ArmTanit" Content="Armatür tanıt" Background="White" ToolTip="Çizimde tıklanan blok adı armatür sayılır"/>
+          <Button x:Name="KitTanit" Content="Kit tanıt" Background="White" ToolTip="Çizimde tıklanan blok adı acil kit sayılır"/>
+          <Button x:Name="Bloklar" Content="Blok listesi" Background="White" ToolTip="Çizimdeki bütün bloklar ve nasıl sayıldıkları"/>
         </WrapPanel>
       </StackPanel>
     </Border>
@@ -133,4 +144,5 @@
       <Button x:Name="SupheliB" Content="Şüpheliye git"/>
     </WrapPanel>
   </Grid>
+  </ScrollViewer>
 </UserControl>
