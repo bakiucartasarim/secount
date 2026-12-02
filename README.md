@@ -5,12 +5,12 @@ armatüre bağlar ve biçimli Excel verir. Çizime hiçbir şey yazmaz.
 
 ## Derleme
 
-`derle.bat` çalıştırılır; `SeCount_V1.dll` oluşur. GstarCAD 2019 (`C:\Program Files\Gstarsoft\GstarCAD2019`) ve
+`derle.bat` çalıştırılır; `SeCount.dll` oluşur. GstarCAD 2019 (`C:\Program Files\Gstarsoft\GstarCAD2019`) ve
 .NET Framework 4 gerekir, Excel çıktısı için Excel kurulu olmalıdır.
 
 ## Kullanım
 
-1. `NETLOAD` → `SeCount_V1.dll`
+1. `NETLOAD` → `SeCount.dll`
 2. `KESIF` yazın: panel sola yapışır, sürükleyip sağa alınabilir ya da yüzdürülebilir. (`KESIFP`: ayrı pencere)
 3. **+ Bölge ekle** ya da **Çokgen** ile bölgeyi çerçeveleyip adını yazın (Enter = otomatik ad).
 4. **Excel'e aktar**

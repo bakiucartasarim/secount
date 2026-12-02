@@ -44,7 +44,7 @@ namespace SeCount
             var p = new Panel();
             p.Komut += k =>
             {
-                if (Doc != null) Doc.SendStringToExecute("V1_" + k.ToUpperInvariant() + " ", true, false, false);
+                if (Doc != null) Doc.SendStringToExecute("SC_" + k.ToUpperInvariant() + " ", true, false, false);
             };
             // Bazi ekran kartlarinda WPF bos kalir: yalniz bu panel yazilimla cizilir
             p.Gorunum.Loaded += (o, e) =>
@@ -66,13 +66,6 @@ namespace SeCount
         static System.Windows.Window pencere;
 
         // Properties gibi kenara yapisan panel
-        // KESIFV1: bellekte eski surum varken de bu surumu acar
-        [CommandMethod("KESIFV1", CommandFlags.Session)]
-        public void PaletAcV1() { PaletAc(); }
-
-        [CommandMethod("KESIFV1P", CommandFlags.Session)]
-        public void PencereAcV1() { PencereAc(); }
-
         [CommandMethod("KESIF", CommandFlags.Session)]
         public void PaletAc()
         {
@@ -91,7 +84,7 @@ namespace SeCount
                     BackColor = System.Drawing.Color.White, Size = new System.Drawing.Size(390, 720)
                 };
                 kutu.Controls.Add(tasiyici);
-                palet = new PaletteSet("SeCount V1", new Guid("2B6E0C74-58B1-4D0A-9E6F-1C6A5D3F7B10"));
+                palet = new PaletteSet("SeCount", new Guid("2B6E0C74-58B1-4D0A-9E6F-1C6A5D3F7B10"));
                 palet.Style = PaletteSetStyles.ShowCloseButton | PaletteSetStyles.ShowAutoHideButton |
                               PaletteSetStyles.ShowPropertiesMenu | PaletteSetStyles.Snappable;
                 palet.DockEnabled = DockSides.Left | DockSides.Right;
@@ -228,7 +221,7 @@ namespace SeCount
             }
         }
 
-        [CommandMethod("V1_EKLE", CommandFlags.NoPaperSpace)]
+        [CommandMethod("SC_EKLE", CommandFlags.NoPaperSpace)]
         public void Ekle()
         {
             Calistir((d, ed) =>
@@ -243,7 +236,7 @@ namespace SeCount
             });
         }
 
-        [CommandMethod("V1_COKGEN", CommandFlags.NoPaperSpace)]
+        [CommandMethod("SC_COKGEN", CommandFlags.NoPaperSpace)]
         public void Cokgen()
         {
             Calistir((d, ed) =>
@@ -267,7 +260,7 @@ namespace SeCount
             });
         }
 
-        [CommandMethod("V1_SIL")]
+        [CommandMethod("SC_SIL")]
         public void Sil()
         {
             Calistir((d, ed) =>
@@ -282,13 +275,13 @@ namespace SeCount
             });
         }
 
-        [CommandMethod("V1_CERCEVE")]
+        [CommandMethod("SC_CERCEVE")]
         public void Cerceve() { Calistir((d, ed) => Ciz(d, ed)); }
 
-        [CommandMethod("V1_YENILE")]
+        [CommandMethod("SC_YENILE")]
         public void Yenile() { Calistir((d, ed) => { Oku(d); d.Hesapla(); }); }
 
-        [CommandMethod("V1_GOSTER", CommandFlags.Modal | CommandFlags.Redraw)]
+        [CommandMethod("SC_GOSTER", CommandFlags.Modal | CommandFlags.Redraw)]
         public void Goster()
         {
             Calistir((d, ed) =>
@@ -301,7 +294,7 @@ namespace SeCount
             });
         }
 
-        [CommandMethod("V1_SUPHELIB", CommandFlags.Modal | CommandFlags.Redraw | CommandFlags.NoPaperSpace)]
+        [CommandMethod("SC_SUPHELIB", CommandFlags.Modal | CommandFlags.Redraw | CommandFlags.NoPaperSpace)]
         public void SupheliGit()
         {
             Calistir((d, ed) =>
@@ -328,7 +321,7 @@ namespace SeCount
             });
         }
 
-        [CommandMethod("V1_EXCELB")]
+        [CommandMethod("SC_EXCELB")]
         public void Excel()
         {
             Calistir((d, ed) =>
@@ -396,7 +389,7 @@ namespace SeCount
             catch (System.Exception x) { ed.WriteMessage("\nSeCount hatası: " + x.Message); }
         }
 
-        [CommandMethod("V1_HS", CommandFlags.Modal | CommandFlags.UsePickSet | CommandFlags.Redraw)]
+        [CommandMethod("SC_HS", CommandFlags.Modal | CommandFlags.UsePickSet | CommandFlags.Redraw)]
         public void Hs()
         {
             Dene(ed =>
@@ -408,7 +401,7 @@ namespace SeCount
             });
         }
 
-        [CommandMethod("V1_HSE", CommandFlags.Modal | CommandFlags.Redraw)]
+        [CommandMethod("SC_HSE", CommandFlags.Modal | CommandFlags.Redraw)]
         public void Hse()
         {
             Dene(ed =>
