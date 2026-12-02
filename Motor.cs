@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace KesifPanel
+namespace SeCount
 {
     public enum Tur { Yok, Armatur, Kit, Ek }
 

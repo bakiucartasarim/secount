@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Windows.Controls;
 using System.Windows.Markup;
 
-namespace KesifPanel
+namespace SeCount
 {
     public class Durum
     {

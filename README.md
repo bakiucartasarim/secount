@@ -1,0 +1,31 @@
+# SeCount
+
+GstarCAD 2019 için aydınlatma keşif (sayım) aracı. Çizimdeki armatür bloklarını bölge bölge sayar, acil kitleri en yakın
+armatüre bağlar ve biçimli Excel verir. Çizime hiçbir şey yazmaz.
+
+## Derleme
+
+`derle.bat` çalıştırılır; `SeCount.dll` oluşur. GstarCAD 2019 (`C:\Program Files\Gstarsoft\GstarCAD2019`) ve
+.NET Framework 4 gerekir, Excel çıktısı için Excel kurulu olmalıdır.
+
+## Kullanım
+
+1. `NETLOAD` → `SeCount.dll`
+2. `SECOUNT` yazın.
+3. **+ Bölge ekle** ya da **Çokgen** ile bölgeyi çerçeveleyip adını yazın (Enter = otomatik ad).
+4. **Excel'e aktar**
+
+- **Çizimde seç:** seçili pozun ürünlerini bağlı kitleriyle seçer.
+- **Şüpheliye git:** armatüre bağlanamayan kiti, yakınındaki ürünü ve kitini seçer.
+- **Yeniden oku:** çizim değiştiyse blokları tekrar okur.
+
+## Kurallar
+
+- Armatür blokları adı `L<no>` veya `ÖZ<no>` ile başlayanlardır; kit bloğu adında `ACİL AYD` ve `KİT` geçendir.
+- Kit–armatür en fazla merkez uzaklığı 150 birimdir (`Motor.cs`, `Mesafe`).
+- L2 kitliler "sensörlü kitli" sayılır; varlık sensörü toplamından düşülür.
+
+## LISP yardımcıları
+
+- `HizliBenzer.lsp`: `HS` (benzerleri seç), `HSE` (iki bloğun benzerlerini birlikte seç)
+- `KESIF.lsp`: panelin LISP yedeği, komut `KESIF`

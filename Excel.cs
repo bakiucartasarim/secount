@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 
-namespace KesifPanel
+namespace SeCount
 {
     public static class ExcelYaz
     {

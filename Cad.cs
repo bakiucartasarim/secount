@@ -9,9 +9,9 @@ using GrxCAD.Geometry;
 using GrxCAD.Runtime;
 using CadApp = GrxCAD.ApplicationServices.Application;
 
-[assembly: CommandClass(typeof(KesifPanel.Komutlar))]
+[assembly: CommandClass(typeof(SeCount.Komutlar))]
 
-namespace KesifPanel
+namespace SeCount
 {
     // Panel dugmeleri belge komutu calistirir; cizime hicbir sey yazilmaz.
     public class Komutlar
@@ -43,7 +43,7 @@ namespace KesifPanel
             var p = new Panel();
             p.Komut += k =>
             {
-                if (Doc != null) Doc.SendStringToExecute("KP4_" + k.ToUpperInvariant() + " ", true, false, false);
+                if (Doc != null) Doc.SendStringToExecute("SC_" + k.ToUpperInvariant() + " ", true, false, false);
             };
             // Bazi ekran kartlarinda WPF bos kalir: yalniz bu panel yazilimla cizilir
             p.Gorunum.Loaded += (o, e) =>
@@ -63,7 +63,7 @@ namespace KesifPanel
         static Panel pencerePanel;
         static System.Windows.Window pencere;
 
-        [CommandMethod("KESIFAC4", CommandFlags.Session)]
+        [CommandMethod("SECOUNT", CommandFlags.Session)]
         public void PencereAc()
         {
             if (pencere == null)
@@ -71,7 +71,7 @@ namespace KesifPanel
                 pencerePanel = YeniPanel();
                 pencere = new System.Windows.Window
                 {
-                    Title = "Aydınlatma Keşfi", Width = 410, Height = 760, Content = pencerePanel.Gorunum,
+                    Title = "SeCount", Width = 410, Height = 760, Content = pencerePanel.Gorunum,
                     ShowInTaskbar = false
                 };
                 new System.Windows.Interop.WindowInteropHelper(pencere).Owner = CadApp.MainWindow.Handle;
@@ -135,7 +135,7 @@ namespace KesifPanel
                 if (d.Ogeler == null) Oku(d);
                 is_(d, ed);
             }
-            catch (System.Exception x) { ed.WriteMessage("\nKeşif hatası: " + x.Message); }
+            catch (System.Exception x) { ed.WriteMessage("\nSeCount hatası: " + x.Message); }
             Tazele();
         }
 
@@ -177,7 +177,7 @@ namespace KesifPanel
             }
         }
 
-        [CommandMethod("KP4_EKLE", CommandFlags.NoPaperSpace)]
+        [CommandMethod("SC_EKLE", CommandFlags.NoPaperSpace)]
         public void Ekle()
         {
             Calistir((d, ed) =>
@@ -192,7 +192,7 @@ namespace KesifPanel
             });
         }
 
-        [CommandMethod("KP4_COKGEN", CommandFlags.NoPaperSpace)]
+        [CommandMethod("SC_COKGEN", CommandFlags.NoPaperSpace)]
         public void Cokgen()
         {
             Calistir((d, ed) =>
@@ -216,7 +216,7 @@ namespace KesifPanel
             });
         }
 
-        [CommandMethod("KP4_SIL")]
+        [CommandMethod("SC_SIL")]
         public void Sil()
         {
             Calistir((d, ed) =>
@@ -231,13 +231,13 @@ namespace KesifPanel
             });
         }
 
-        [CommandMethod("KP4_CERCEVE")]
+        [CommandMethod("SC_CERCEVE")]
         public void Cerceve() { Calistir((d, ed) => Ciz(d, ed)); }
 
-        [CommandMethod("KP4_YENILE")]
+        [CommandMethod("SC_YENILE")]
         public void Yenile() { Calistir((d, ed) => { Oku(d); d.Hesapla(); }); }
 
-        [CommandMethod("KP4_GOSTER", CommandFlags.Modal | CommandFlags.Redraw)]
+        [CommandMethod("SC_GOSTER", CommandFlags.Modal | CommandFlags.Redraw)]
         public void Goster()
         {
             Calistir((d, ed) =>
@@ -250,7 +250,7 @@ namespace KesifPanel
             });
         }
 
-        [CommandMethod("KP4_SUPHELIB", CommandFlags.Modal | CommandFlags.Redraw | CommandFlags.NoPaperSpace)]
+        [CommandMethod("SC_SUPHELIB", CommandFlags.Modal | CommandFlags.Redraw | CommandFlags.NoPaperSpace)]
         public void SupheliGit()
         {
             Calistir((d, ed) =>
@@ -277,7 +277,7 @@ namespace KesifPanel
             });
         }
 
-        [CommandMethod("KP4_EXCELB")]
+        [CommandMethod("SC_EXCELB")]
         public void Excel()
         {
             Calistir((d, ed) =>
@@ -286,7 +286,7 @@ namespace KesifPanel
                 var ad = Path.GetFileNameWithoutExtension(Doc.Name);
                 var dlg = new System.Windows.Forms.SaveFileDialog
                 {
-                    Filter = "Excel (*.xlsx)|*.xlsx", FileName = ad + "_KESIF.xlsx",
+                    Filter = "Excel (*.xlsx)|*.xlsx", FileName = ad + "_SECOUNT.xlsx",
                     InitialDirectory = Path.IsPathRooted(Doc.Name) ? Path.GetDirectoryName(Doc.Name) : ""
                 };
                 if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
