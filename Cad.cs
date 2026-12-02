@@ -476,6 +476,13 @@ namespace SeCount
         static void BlokSec(Durum d, Editor ed)
         {
             var adet = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, int> bolgede = null;
+            if (d.Bolgeler.Count > 0)
+            {
+                // Sayilan bloklar panelle ayni kaynaktan
+                bolgede = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                foreach (var g in d.Bolgeler.SelectMany(z => z.Icerik).GroupBy(z => z.Ad)) bolgede[g.Key] = g.Count();
+            }
             var db = Doc.Database;
             using (var t = db.TransactionManager.StartTransaction())
             {
@@ -489,12 +496,25 @@ namespace SeCount
                     int n;
                     adet.TryGetValue(ad, out n);
                     adet[ad] = n + 1;
+                    if (bolgede == null || Motor.TurBul(ad) != Tur.Yok) continue;
+                    var l = (LayerTableRecord)t.GetObject(br.LayerId, OpenMode.ForRead);
+                    if (l.IsOff || l.IsFrozen) continue;
+                    try
+                    {
+                        var x = br.GeometricExtents;
+                        double mx = (x.MinPoint.X + x.MaxPoint.X) / 2, my = (x.MinPoint.Y + x.MaxPoint.Y) / 2;
+                        int kac = d.Bolgeler.Count(z => Motor.Icinde(mx, my, z.Koseler));
+                        if (kac == 0) continue;
+                        bolgede.TryGetValue(ad, out n);
+                        bolgede[ad] = n + kac;
+                    }
+                    catch (System.Exception) { }      // siniri olmayan blok
                 }
                 t.Commit();
             }
             foreach (var ad in Tanimlar.Isaretler) adet[ad] = d.Ogeler.Count(o => o.Ad == ad);
             if (adet.Count == 0) { ed.WriteMessage("\nÇizimde blok yok."); return; }
-            var b = new BlokPencere(adet);
+            var b = new BlokPencere(adet, bolgede);
             new System.Windows.Interop.WindowInteropHelper(b.Pencere).Owner = CadApp.MainWindow.Handle;
             b.Pencere.Loaded += (o, e) =>
             {

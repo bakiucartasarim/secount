@@ -101,7 +101,8 @@ namespace SeCount
     public class BlokSatir
     {
         public string Ad { get; set; }
-        public int Adet { get; set; }
+        public int? Bolgede { get; set; }     // bolge yoksa bos
+        public int Adet { get; set; }         // butun Model
         public string Secim { get; set; }
     }
 
@@ -111,12 +112,17 @@ namespace SeCount
         public List<BlokSatir> Satirlar;
         public bool Kaydedildi;
 
-        public BlokPencere(Dictionary<string, int> adetler)
+        // bolgede: null ise bolge yok; sayilan bloklarda panelle ayni (mukerrer dusulmus)
+        public BlokPencere(Dictionary<string, int> adetler, Dictionary<string, int> bolgede)
         {
             using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("Bloklar.xaml"))
                 Pencere = (Window)XamlReader.Load(s);
-            Satirlar = adetler.Select(a => new BlokSatir { Ad = a.Key, Adet = a.Value, Secim = Tanimlar.Bul(a.Key) })
-                              .OrderBy(a => a.Secim == Tanimlar.Yok).ThenByDescending(a => a.Adet)
+            Satirlar = adetler.Select(a => new BlokSatir
+                              {
+                                  Ad = a.Key, Adet = a.Value, Secim = Tanimlar.Bul(a.Key),
+                                  Bolgede = bolgede == null ? (int?)null : bolgede.ContainsKey(a.Key) ? bolgede[a.Key] : 0
+                              })
+                              .OrderBy(a => a.Secim == Tanimlar.Yok).ThenByDescending(a => a.Bolgede).ThenByDescending(a => a.Adet)
                               .ThenBy(a => a.Ad, StringComparer.Ordinal).ToList();
             ((DataGrid)Pencere.FindName("Liste")).ItemsSource = Satirlar;
             ((Button)Pencere.FindName("Kaydet")).Click += (o, e) => { Kaydedildi = true; Pencere.Close(); };
