@@ -83,6 +83,13 @@ namespace SeCount
             Tazele();
         }
 
+        static string BlokAdi(BlockReference br, Transaction t)
+        {
+            return br.IsDynamicBlock
+                ? ((BlockTableRecord)t.GetObject(br.DynamicBlockTableRecord, OpenMode.ForRead)).Name
+                : br.Name;
+        }
+
         static void Oku(Durum d)
         {
             var db = Doc.Database;
@@ -97,9 +104,7 @@ namespace SeCount
                     if (!id.ObjectClass.IsDerivedFrom(sinif)) continue;
                     var br = t.GetObject(id, OpenMode.ForRead) as BlockReference;
                     if (br == null) continue;
-                    string ad = br.Name;
-                    if (br.IsDynamicBlock)
-                        ad = ((BlockTableRecord)t.GetObject(br.DynamicBlockTableRecord, OpenMode.ForRead)).Name;
+                    string ad = BlokAdi(br, t);
                     var tur = Motor.TurBul(ad);
                     if (tur == Tur.Yok) continue;
                     bool g;
@@ -292,6 +297,87 @@ namespace SeCount
                 if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
                 ExcelYaz.Yaz(dlg.FileName, ad, d.Bolgeler, d.Sonuc, true);
                 ed.WriteMessage("\nYazıldı: " + dlg.FileName);
+            });
+        }
+
+        // --- HS / HSE: benzerleri sec ---
+        // Anahtar: nesne tipi + katman + (blok ise) blok adi
+        static string Anahtar(ObjectId id, Transaction t)
+        {
+            var e = t.GetObject(id, OpenMode.ForRead) as Entity;
+            if (e == null) return null;
+            var br = e as BlockReference;
+            return id.ObjectClass.DxfName + "|" + e.Layer + "|" + (br == null ? "" : BlokAdi(br, t));
+        }
+
+        static void Benzer(Editor ed, IEnumerable<ObjectId> ornekler)
+        {
+            var o = new PromptKeywordOptions("\nNerede aransın") { AllowNone = true };
+            o.Keywords.Add("Tumu"); o.Keywords.Add("Alan");
+            o.Keywords.Default = "Tumu";
+            var kr = ed.GetKeywords(o);
+            if (kr.Status != PromptStatus.OK && kr.Status != PromptStatus.None) return;
+            object hl = CadApp.GetSystemVariable("HIGHLIGHT");
+            var bulunan = new List<ObjectId>();
+            using (var t = Doc.Database.TransactionManager.StartTransaction())
+            {
+                var anahtarlar = new HashSet<string>(ornekler.Select(i => Anahtar(i, t)).Where(a => a != null));
+                var tipler = new HashSet<string>(anahtarlar.Select(a => a.Substring(0, a.IndexOf('|'))));
+                IEnumerable<ObjectId> adaylar;
+                if (kr.StringResult == "Alan")
+                {
+                    PromptSelectionResult s;
+                    CadApp.SetSystemVariable("HIGHLIGHT", 0);
+                    try { s = ed.GetSelection(); }
+                    finally { CadApp.SetSystemVariable("HIGHLIGHT", hl); }
+                    if (s.Status != PromptStatus.OK) return;
+                    adaylar = s.Value.GetObjectIds();
+                }
+                else
+                    adaylar = ((BlockTableRecord)t.GetObject(Doc.Database.CurrentSpaceId, OpenMode.ForRead)).Cast<ObjectId>();
+                foreach (var id in adaylar)
+                    if (tipler.Contains(id.ObjectClass.DxfName) && anahtarlar.Contains(Anahtar(id, t))) bulunan.Add(id);
+                t.Commit();
+            }
+            ed.SetImpliedSelection(bulunan.ToArray());
+            ed.WriteMessage("\n" + bulunan.Count + " nesne seçildi.");
+        }
+
+        static void Dene(Action<Editor> is_)
+        {
+            var ed = Doc.Editor;
+            try { is_(ed); }
+            catch (System.Exception x) { ed.WriteMessage("\nSeCount hatası: " + x.Message); }
+        }
+
+        [CommandMethod("SC_HS", CommandFlags.Modal | CommandFlags.UsePickSet | CommandFlags.Redraw)]
+        public void Hs()
+        {
+            Dene(ed =>
+            {
+                var s = ed.SelectImplied();
+                if (s.Status == PromptStatus.OK) ed.SetImpliedSelection(new ObjectId[0]);
+                else s = ed.GetSelection(new PromptSelectionOptions { MessageForAdding = "\nÖrnek nesne(ler)i seçin: " });
+                if (s.Status == PromptStatus.OK) Benzer(ed, s.Value.GetObjectIds());
+            });
+        }
+
+        [CommandMethod("SC_HSE", CommandFlags.Modal | CommandFlags.Redraw)]
+        public void Hse()
+        {
+            Dene(ed =>
+            {
+                var l = new List<ObjectId>();
+                foreach (var m in new[] { "\n1. bloğu seçin: ", "\n2. bloğu (kit) seçin: " })
+                {
+                    var o = new PromptEntityOptions(m);
+                    o.SetRejectMessage("\nBu bir blok değil.");
+                    o.AddAllowedClass(typeof(BlockReference), true);
+                    var r = ed.GetEntity(o);
+                    if (r.Status != PromptStatus.OK) return;
+                    l.Add(r.ObjectId);
+                }
+                Benzer(ed, l);
             });
         }
     }

@@ -45,7 +45,7 @@ namespace SeCount
                 Gorunum = (UserControl)XamlReader.Load(s);
             bolgeler = Bul<DataGrid>("Bolgeler");
             pozlar = Bul<DataGrid>("Pozlar");
-            foreach (var ad in new[] { "Ekle", "Cokgen", "Sil", "Cerceve", "Yenile", "ExcelB", "Goster", "SupheliB" })
+            foreach (var ad in new[] { "Ekle", "Cokgen", "Sil", "Cerceve", "Yenile", "ExcelB", "Goster", "SupheliB", "HS", "HSE" })
             {
                 var k = ad;
                 Bul<Button>(ad).Click += (o, e) =>

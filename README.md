@@ -17,6 +17,7 @@ armatüre bağlar ve biçimli Excel verir. Çizime hiçbir şey yazmaz.
 
 - **Çizimde seç:** seçili pozun ürünlerini bağlı kitleriyle seçer.
 - **Şüpheliye git:** armatüre bağlanamayan kiti, yakınındaki ürünü ve kitini seçer.
+- **HS / HSE:** örnek nesnelerin benzerlerini / gösterilen iki bloğun benzerlerini birlikte seçer (LISP gerekmez).
 - **Yeniden oku:** çizim değiştiyse blokları tekrar okur.
 
 ## Kurallar

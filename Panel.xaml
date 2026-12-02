@@ -87,6 +87,8 @@
       <Button x:Name="ExcelB" Content="Excel'e aktar" Background="#2E8B57" FontWeight="SemiBold"/>
       <Button x:Name="Goster" Content="Çizimde seç"/>
       <Button x:Name="SupheliB" Content="Şüpheliye git"/>
+      <Button x:Name="HS" Content="HS" ToolTip="Örnek nesnelerin benzerlerini seç"/>
+      <Button x:Name="HSE" Content="HSE" ToolTip="İki blok göster, ikisinin benzerlerini birlikte seç"/>
     </WrapPanel>
   </Grid>
 </UserControl>
