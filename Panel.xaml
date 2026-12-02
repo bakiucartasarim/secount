@@ -62,7 +62,7 @@
       <Button x:Name="Cerceve" Content="Çerçeveler"/>
       <Button x:Name="Yenile" Content="Yeniden oku"/>
     </WrapPanel>
-    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="8,6,2,2" Margin="0,2,0,10">
+    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="8,6,2,2" Margin="0,2,0,8">
       <StackPanel>
         <TextBlock Text="KOMUTLAR" FontSize="10" Foreground="#6B7280" Margin="0,0,0,5"/>
         <WrapPanel>
@@ -72,14 +72,20 @@
           <Button x:Name="HSE" Style="{StaticResource Komut}" ToolTip="İki blok göster, ikisinin benzerlerini birlikte seç">
             <StackPanel><TextBlock Text="HSE" FontWeight="Bold" Foreground="#B45309" HorizontalAlignment="Center"/>
               <TextBlock Text="Blok + kit seç" FontSize="10" Foreground="#6B7280"/></StackPanel></Button>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="8,6,2,2" Margin="0,0,0,10">
+      <StackPanel>
+        <TextBlock Text="MÜKERRER KONTROLÜ" FontSize="10" Foreground="#1D4ED8" Margin="0,0,0,5"/>
+        <WrapPanel>
           <Button x:Name="Mukerrer" Style="{StaticResource Komut}" ToolTip="Sıradaki üst üste binen gruba git ve seç">
-            <StackPanel><TextBlock Text="Mükerrere git" FontWeight="Bold" Foreground="#B45309" HorizontalAlignment="Center"/>
+            <StackPanel><TextBlock Text="Mükerrere git" FontWeight="Bold" Foreground="#1D4ED8" HorizontalAlignment="Center"/>
               <TextBlock Text="Sıradakini göster" FontSize="10" Foreground="#6B7280" HorizontalAlignment="Center"/></StackPanel></Button>
           <Button x:Name="Fazla" Style="{StaticResource Komut}" ToolTip="Her gruptan birini bırakıp fazlaları seçer; silmez">
-            <StackPanel><TextBlock Text="Fazlaları seç" FontWeight="Bold" Foreground="#B45309" HorizontalAlignment="Center"/>
+            <StackPanel><TextBlock Text="Fazlaları seç" FontWeight="Bold" Foreground="#1D4ED8" HorizontalAlignment="Center"/>
               <TextBlock Text="Silmez, seçer" FontSize="10" Foreground="#6B7280" HorizontalAlignment="Center"/></StackPanel></Button>
         </WrapPanel>
-        <TextBlock Text="MÜKERRER SAYIMI" FontSize="10" Foreground="#6B7280" Margin="0,4,0,4"/>
         <WrapPanel Margin="0,0,0,4">
           <CheckBox x:Name="ADus" Content="Sayımdan düş" VerticalContentAlignment="Center" Margin="0,2,12,2"/>
           <CheckBox x:Name="AKatman" Content="Farklı katman dahil" VerticalContentAlignment="Center" Margin="0,2,12,2"/>
