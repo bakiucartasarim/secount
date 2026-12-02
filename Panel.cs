@@ -12,11 +12,12 @@ namespace SeCount
         public List<Oge> Ogeler;
         public List<Bolge> Bolgeler = new List<Bolge>();
         public Sonuc Sonuc = new Sonuc();
-        public int Gizli, Bozuk, SupheliSira;
+        public int Gizli, Bozuk, SupheliSira, UstusteSira;
         public void Hesapla()
         {
             Sonuc = Motor.Hesapla(Ogeler ?? new List<Oge>(), Bolgeler);
             SupheliSira = 0;
+            UstusteSira = 0;
         }
     }
 
@@ -36,6 +37,7 @@ namespace SeCount
         public Durum Durum = new Durum();
         public event Action<string> Komut;
         readonly DataGrid bolgeler, pozlar;
+        bool dolduruluyor;
 
         T Bul<T>(string ad) where T : class { return Gorunum.FindName(ad) as T; }
 
@@ -45,7 +47,7 @@ namespace SeCount
                 Gorunum = (UserControl)XamlReader.Load(s);
             bolgeler = Bul<DataGrid>("Bolgeler");
             pozlar = Bul<DataGrid>("Pozlar");
-            foreach (var ad in new[] { "Ekle", "Cokgen", "Sil", "Cerceve", "Yenile", "ExcelB", "Goster", "SupheliB", "HS", "HSE" })
+            foreach (var ad in new[] { "Ekle", "Cokgen", "Sil", "Cerceve", "Yenile", "ExcelB", "Goster", "SupheliB", "HS", "HSE", "Mukerrer", "Fazla" })
             {
                 var k = ad;
                 Bul<Button>(ad).Click += (o, e) =>
@@ -54,6 +56,40 @@ namespace SeCount
                     if (Komut != null) Komut(k);
                 };
             }
+            AyarGoster();
+            AyarBagla();
+        }
+
+        static double Sayi(object o)
+        {
+            return double.Parse((string)((ComboBoxItem)o).Tag, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        void AyarBagla()
+        {
+            Action degisti = () =>
+            {
+                if (dolduruluyor) return;
+                Motor.Ayar.MukerrerDus = Bul<CheckBox>("ADus").IsChecked == true;
+                Motor.Ayar.FarkliKatman = Bul<CheckBox>("AKatman").IsChecked == true;
+                var t = Bul<ComboBox>("ATol").SelectedItem;
+                if (t != null) Motor.Ayar.Tolerans = Sayi(t);
+                Durum.Hesapla();
+                Goster(null);
+            };
+            Bul<CheckBox>("ADus").Click += (o, e) => degisti();
+            Bul<CheckBox>("AKatman").Click += (o, e) => degisti();
+            Bul<ComboBox>("ATol").SelectionChanged += (o, e) => degisti();
+        }
+
+        void AyarGoster()
+        {
+            dolduruluyor = true;
+            Bul<CheckBox>("ADus").IsChecked = Motor.Ayar.MukerrerDus;
+            Bul<CheckBox>("AKatman").IsChecked = Motor.Ayar.FarkliKatman;
+            var c = Bul<ComboBox>("ATol");
+            foreach (var i in c.Items) if (Sayi(i) == Motor.Ayar.Tolerans) c.SelectedItem = i;
+            dolduruluyor = false;
         }
 
         public Bolge SeciliBolge { get { return bolgeler.SelectedItem as Bolge; } }
@@ -62,6 +98,7 @@ namespace SeCount
         public void Goster(string cizim)
         {
             if (cizim != null) Bul<TextBlock>("Cizim").Text = cizim;
+            AyarGoster();
             var s = Durum.Sonuc;
             for (int i = 0; i < Durum.Bolgeler.Count; i++) Durum.Bolgeler[i].Renk = Renkler[i % Renkler.Length];
             bolgeler.ItemsSource = Durum.Bolgeler.ToList();
@@ -77,7 +114,13 @@ namespace SeCount
             Bul<TextBlock>("KToplam").Text = arm.Sum(t => t.Toplam).ToString("N0");
             Bul<TextBlock>("KKitli").Text = arm.Where(t => t.Kitli).Sum(t => t.Toplam).ToString("N0");
             Bul<TextBlock>("KSupheli").Text = s.Supheli.Count.ToString();
+            int fazla = s.Fazlalar.Count;
+            Bul<TextBlock>("KMukerrer").Text = fazla.ToString();
             var u = new List<string>();
+            if (fazla > 0) u.Add(fazla + " mükerrer blok " + (Motor.Ayar.MukerrerDus ? "sayımdan düşüldü." : "SAYIMA DAHİL."));
+            int ck = s.Ustusteler.Count(t => t.Tur == Motor.Cakisma), yk = s.Ustusteler.Count(t => t.Tur == Motor.Yakin);
+            if (ck > 0) u.Add("⚠ " + ck + " yerde farklı pozlar üst üste (sayıldı).");
+            if (yk > 0) u.Add(yk + " yerde aynı blok çok yakın (sayıldı).");
             if (s.Cakisan > 0) u.Add("⚠ " + s.Cakisan + " blok birden fazla bölgede, çift sayıldı.");
             if (Durum.Bolgeler.Count > 0 && s.Disarida > 0) u.Add(s.Disarida + " blok bölge dışında (lejant dahil).");
             if (Durum.Gizli > 0) u.Add(Durum.Gizli + " blok kapalı/donuk katmanda, sayılmadı.");

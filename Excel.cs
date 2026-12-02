@@ -20,10 +20,11 @@ namespace SeCount
                 x.Visible = false;
                 x.DisplayAlerts = false;
                 dynamic wb = x.Workbooks.Add();
-                while (wb.Worksheets.Count < 3) wb.Worksheets.Add(After: wb.Worksheets[wb.Worksheets.Count]);
+                while (wb.Worksheets.Count < 4) wb.Worksheets.Add(After: wb.Worksheets[wb.Worksheets.Count]);
                 Kesif(wb.Worksheets[1], baslik, s);
                 Dagilim(wb.Worksheets[2], bolgeler, s);
                 Supheli(wb.Worksheets[3], bolgeler, s);
+                Mukerrer(wb.Worksheets[4], s);
                 wb.Worksheets[1].Activate();
                 wb.SaveAs(yol, 51);
                 if (ac) { x.DisplayAlerts = true; x.Visible = true; x.UserControl = true; acik = true; }
@@ -138,6 +139,31 @@ namespace SeCount
             }
             w.Cells[r++, 1].Value2 = "Bölge dışında kalan blok (lejant dahil): " + s.Disarida;
             w.Cells[r, 1].Value2 = "Birden fazla bölgede sayılan blok: " + s.Cakisan;
+        }
+
+        static void Mukerrer(dynamic w, Sonuc s)
+        {
+            w.Name = "MÜKERRER";
+            var h = new[] { "TÜR", "BLOK", "KATMAN", "ADET", "X", "Y" };
+            var g = new[] { 14, 44, 34, 8, 16, 16 };
+            for (int i = 0; i < 6; i++) { w.Cells[1, i + 1].Value2 = h[i]; w.Columns[i + 1].ColumnWidth = g[i]; }
+            Baslik(w.Range["A1:F1"]);
+            int r = 2;
+            foreach (var u in s.Ustusteler)
+            {
+                w.Cells[r, 1].Value2 = u.Tur;
+                w.Cells[r, 2].Value2 = string.Join(" + ", u.Ogeler.Select(o => o.Ad).Distinct());
+                w.Cells[r, 3].Value2 = string.Join(" + ", u.Ogeler.Select(o => o.Katman).Distinct());
+                w.Cells[r, 4].Value2 = u.Ogeler.Count;
+                w.Cells[r, 5].Value2 = Math.Round(u.Ogeler[0].X, 1);
+                w.Cells[r, 6].Value2 = Math.Round(u.Ogeler[0].Y, 1);
+                r++;
+            }
+            r++;
+            w.Cells[r, 1].Value2 = "Mükerrer fazlası " + s.Fazlalar.Count + " blok | sayımdan düşüldü: " +
+                (Motor.Ayar.MukerrerDus ? "EVET" : "HAYIR") + " | farklı katman dahil: " +
+                (Motor.Ayar.FarkliKatman ? "EVET" : "HAYIR") + " | tolerans: " + Motor.Ayar.Tolerans;
+            Dondur(w, 1, 0);
         }
 
         static void Dondur(dynamic w, int satir, int sutun)

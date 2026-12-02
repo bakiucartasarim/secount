@@ -158,7 +158,7 @@ namespace SeCount
                         var e = br.GeometricExtents;
                         d.Ogeler.Add(new Oge
                         {
-                            Ad = ad, Tur = tur, Id = id,
+                            Ad = ad, Katman = br.Layer, Tur = tur, Id = id,
                             X = (e.MinPoint.X + e.MaxPoint.X) / 2, Y = (e.MinPoint.Y + e.MaxPoint.Y) / 2
                         });
                     }
@@ -181,6 +181,21 @@ namespace SeCount
             }
             catch (System.Exception x) { ed.WriteMessage("\nSeCount hatası: " + x.Message); }
             Tazele();
+        }
+
+        static void Git(Editor ed, double x, double y)
+        {
+            using (var v = ed.GetCurrentView())
+            {
+                var m = (Matrix3d.Rotation(-v.ViewTwist, v.ViewDirection, v.Target) *
+                         Matrix3d.Displacement(v.Target - Point3d.Origin) *
+                         Matrix3d.PlaneToWorld(v.ViewDirection)).Inverse();
+                var c = new Point3d(x, y, 0).TransformBy(m);
+                double oran = v.Width / v.Height;
+                v.CenterPoint = new Point2d(c.X, c.Y);
+                v.Height = 600; v.Width = 600 * oran;
+                ed.SetCurrentView(v);
+            }
         }
 
         static ObjectId[] Idler(IEnumerable<Oge> l)
@@ -303,17 +318,7 @@ namespace SeCount
                 if (l.Count == 0) { ed.WriteMessage("\nŞüpheli kit yok."); return; }
                 var o = l[d.SupheliSira % l.Count];
                 d.SupheliSira++;
-                using (var v = ed.GetCurrentView())
-                {
-                    var m = (Matrix3d.Rotation(-v.ViewTwist, v.ViewDirection, v.Target) *
-                             Matrix3d.Displacement(v.Target - Point3d.Origin) *
-                             Matrix3d.PlaneToWorld(v.ViewDirection)).Inverse();
-                    var c = new Point3d(o.X, o.Y, 0).TransformBy(m);
-                    double oran = v.Width / v.Height;
-                    v.CenterPoint = new Point2d(c.X, c.Y);
-                    v.Height = 600; v.Width = 600 * oran;
-                    ed.SetCurrentView(v);
-                }
+                Git(ed, o.X, o.Y);
                 var grup = Motor.SupheliGrup(o, d.Ogeler, d.Sonuc);
                 ed.SetImpliedSelection(Idler(grup));
                 ed.WriteMessage("\nŞüpheli kit " + ((d.SupheliSira - 1) % l.Count + 1) + " / " + l.Count + ": " +
@@ -336,6 +341,36 @@ namespace SeCount
                 if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
                 ExcelYaz.Yaz(dlg.FileName, ad, d.Bolgeler, d.Sonuc, true);
                 ed.WriteMessage("\nYazıldı: " + dlg.FileName);
+            });
+        }
+
+        // Mukerrer > cakisma > yakin sirasiyla gezer; hicbir sey silmez
+        [CommandMethod("SC_MUKERRER", CommandFlags.Modal | CommandFlags.Redraw | CommandFlags.NoPaperSpace)]
+        public void MukerrerGit()
+        {
+            Calistir((d, ed) =>
+            {
+                if (d.Bolgeler.Count == 0 && d.Sonuc.Ustusteler.Count == 0) d.Hesapla();
+                var l = d.Sonuc.Ustusteler;
+                if (l.Count == 0) { ed.WriteMessage("\nÜst üste binen blok yok."); return; }
+                int i = d.UstusteSira++ % l.Count;
+                var u = l[i];
+                Git(ed, u.Ogeler[0].X, u.Ogeler[0].Y);
+                ed.SetImpliedSelection(Idler(u.Ogeler));
+                ed.WriteMessage("\n" + (i + 1) + " / " + l.Count + "  " + u.Tur + ": " +
+                    string.Join(" + ", u.Ogeler.Select(o => o.Ad + " (" + o.Katman + ")")));
+            });
+        }
+
+        [CommandMethod("SC_FAZLA", CommandFlags.Modal | CommandFlags.Redraw | CommandFlags.NoPaperSpace)]
+        public void FazlaSec()
+        {
+            Calistir((d, ed) =>
+            {
+                if (d.Bolgeler.Count == 0 && d.Sonuc.Ustusteler.Count == 0) d.Hesapla();
+                var f = d.Sonuc.Fazlalar;
+                ed.SetImpliedSelection(Idler(f));
+                ed.WriteMessage("\n" + f.Count + " fazla blok seçildi (silinmedi).");
             });
         }
 

@@ -18,6 +18,8 @@ armatüre bağlar ve biçimli Excel verir. Çizime hiçbir şey yazmaz.
 - **Çizimde seç:** seçili pozun ürünlerini bağlı kitleriyle seçer.
 - **Şüpheliye git:** armatüre bağlanamayan kiti, yakınındaki ürünü ve kitini seçer.
 - **HS / HSE:** örnek nesnelerin benzerlerini / gösterilen iki bloğun benzerlerini birlikte seçer (LISP gerekmez).
+- **Mükerrere git / Fazlaları seç:** üst üste binen blokları gösterir / fazlaları seçer (silmez).
+- **Sayımdan düş, Farklı katman dahil, Tolerans:** mükerrer sayım seçenekleri.
 - **Yeniden oku:** çizim değiştiyse blokları tekrar okur.
 
 ## Kurallar

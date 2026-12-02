@@ -11,7 +11,7 @@ namespace SeCount
 
     public class Oge
     {
-        public string Ad; public Tur Tur; public double X, Y; public object Id;
+        public string Ad, Katman = ""; public Tur Tur; public double X, Y; public object Id;
     }
 
     public class Bolge
@@ -34,17 +34,36 @@ namespace SeCount
         public List<Oge> Ogeler = new List<Oge>();
     }
 
+    public class Ayar
+    {
+        public bool MukerrerDus = true;      // mukerrerler sayimda 1 sayilsin
+        public bool FarkliKatman = true;     // katmani farkli olsa da mukerrer sayilsin
+        public double Tolerans = 1.0;        // merkezler arasi en fazla uzaklik
+    }
+
+    // Tur: MUKERRER (ilk oge kalir, digerleri fazla) / YAKIN / CAKISMA
+    public class Ustuste
+    {
+        public string Tur;
+        public List<Oge> Ogeler = new List<Oge>();
+    }
+
     public class Sonuc
     {
         public List<Satir> Satirlar = new List<Satir>();
         public List<Oge> Supheli = new List<Oge>();
         public Dictionary<Oge, Oge> Kitler = new Dictionary<Oge, Oge>();   // armatur -> kiti
+        public List<Ustuste> Ustusteler = new List<Ustuste>();
+        public List<Oge> Fazlalar { get { return Ustusteler.Where(u => u.Tur == Motor.Mukerrer).SelectMany(u => u.Ogeler.Skip(1)).ToList(); } }
         public int Disarida, Cakisan;
     }
 
     public static class Motor
     {
         public static double Mesafe = 150.0;   // kit-armatur en fazla merkez uzakligi
+        public const string Mukerrer = "MÜKERRER", Yakin = "YAKIN", Cakisma = "ÇAKIŞMA";
+        public const double YakinSinir = 20.0, CakismaSinir = 15.0;
+        public static Ayar Ayar = new Ayar();
         static readonly CultureInfo Tr = new CultureInfo("tr-TR");
         const string SensorNet = "VARLIK SENSÖRÜ (L2 KİTLİ HARİÇ)";
         const string SensorHam = "VARLIK SENSÖRÜ (ÇİZİMDEKİ)";
@@ -104,9 +123,77 @@ namespace SeCount
             return kitli;
         }
 
+        // Merkeze gore ust uste binenler; hicbir sey silinmez
+        public static List<Ustuste> UstusteBul(List<Oge> ogeler)
+        {
+            double hucre = Math.Max(YakinSinir, Ayar.Tolerans);
+            var izgara = new Dictionary<Tuple<long, long>, List<Oge>>();
+            Func<double, long> h = v => (long)Math.Floor(v / hucre);
+            Func<Oge, Oge, double> uzak = (p, q) => Math.Sqrt((p.X - q.X) * (p.X - q.X) + (p.Y - q.Y) * (p.Y - q.Y));
+            var sonuc = new List<Ustuste>();
+            var grup = new Dictionary<Oge, Ustuste>();
+            foreach (var o in ogeler)      // izgarada yalniz kalan ogeler durur
+            {
+                Oge kalan = null;
+                var yakinlar = new List<Oge>();
+                for (long u = h(o.X) - 1; u <= h(o.X) + 1; u++)
+                    for (long v = h(o.Y) - 1; v <= h(o.Y) + 1; v++)
+                    {
+                        List<Oge> kutu;
+                        if (!izgara.TryGetValue(Tuple.Create(u, v), out kutu)) continue;
+                        foreach (var q in kutu)
+                        {
+                            double d = uzak(o, q);
+                            if (q.Ad == o.Ad)
+                            {
+                                if (d <= Ayar.Tolerans && (Ayar.FarkliKatman || q.Katman == o.Katman))
+                                {
+                                    if (kalan == null || d < uzak(o, kalan)) kalan = q;
+                                }
+                                else if (d <= YakinSinir) yakinlar.Add(q);
+                            }
+                            else if (d <= CakismaSinir && q.Tur == Tur.Armatur && o.Tur == Tur.Armatur) yakinlar.Add(q);
+                        }
+                    }
+                if (kalan != null)
+                {
+                    Ustuste g;
+                    if (!grup.TryGetValue(kalan, out g))
+                    {
+                        grup[kalan] = g = new Ustuste { Tur = Mukerrer };
+                        g.Ogeler.Add(kalan);
+                        sonuc.Add(g);
+                    }
+                    g.Ogeler.Add(o);
+                    continue;
+                }
+                foreach (var q in yakinlar)
+                {
+                    var g = new Ustuste { Tur = q.Ad == o.Ad ? Yakin : Cakisma };
+                    g.Ogeler.Add(q);
+                    g.Ogeler.Add(o);
+                    sonuc.Add(g);
+                }
+                var a = Tuple.Create(h(o.X), h(o.Y));
+                List<Oge> l;
+                if (!izgara.TryGetValue(a, out l)) izgara[a] = l = new List<Oge>();
+                l.Add(o);
+            }
+            return sonuc.OrderBy(u => u.Tur == Mukerrer ? 0 : u.Tur == Cakisma ? 1 : 2).ToList();
+        }
+
         public static Sonuc Hesapla(List<Oge> ogeler, List<Bolge> bolgeler)
         {
             var s = new Sonuc();
+            s.Ustusteler = UstusteBul(ogeler);
+            if (Ayar.MukerrerDus)
+            {
+                var fazla = new HashSet<Oge>(s.Fazlalar);
+                ogeler = ogeler.Where(o => !fazla.Contains(o)).ToList();
+            }
+            // Bolge varsa yalniz bolgelerdeki ust uste binmeler gosterilir
+            if (bolgeler.Count > 0)
+                s.Ustusteler = s.Ustusteler.Where(u => bolgeler.Any(b => Icinde(u.Ogeler[0].X, u.Ogeler[0].Y, b.Koseler))).ToList();
             var tablo = new Dictionary<string, Satir>();
             int n = bolgeler.Count;
             Func<string, string, bool, bool, Satir> al = (poz, temel, kitli, bilgi) =>
