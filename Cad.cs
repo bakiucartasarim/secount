@@ -129,6 +129,56 @@ namespace SeCount
                 : br.Name;
         }
 
+        // Yazi ya da sekil icin tanim adi; ikisi de degilse null
+        static string IsaretAdi(Entity e, List<string> isaretler)
+        {
+            var dt = e as DBText;
+            var mt = e as MText;
+            if (dt != null || mt != null)
+            {
+                var y = Tanimlar.YaziAd(dt != null ? dt.TextString : mt.Text);
+                return y == Tanimlar.YaziOn || (isaretler != null && !isaretler.Contains(y)) ? null : y;
+            }
+            var cv = e as Curve;
+            if (cv == null) return null;
+            double u = cv.GetDistanceAtParameter(cv.EndParam) - cv.GetDistanceAtParameter(cv.StartParam);
+            var tip = e.ObjectId.ObjectClass.DxfName;
+            return isaretler == null ? Tanimlar.SekilAd(tip, e.ColorIndex, u, e.Layer)
+                                     : Tanimlar.SekilBul(isaretler, tip, e.ColorIndex, u, e.Layer);
+        }
+
+        static void IsaretOku(Durum d, ObjectId id, Transaction t, List<string> isaretler, Dictionary<ObjectId, bool> gizli)
+        {
+            var tip = id.ObjectClass.DxfName;
+            bool yazi = tip == "TEXT" || tip == "MTEXT";
+            if (!isaretler.Any(i => yazi ? i.StartsWith(Tanimlar.YaziOn, StringComparison.Ordinal)
+                                         : i.StartsWith(Tanimlar.SekilOn + tip + "|", StringComparison.Ordinal))) return;
+            var e = t.GetObject(id, OpenMode.ForRead) as Entity;
+            if (e == null) return;
+            string ad;
+            try { ad = IsaretAdi(e, isaretler); }
+            catch (System.Exception) { return; }      // sonsuz cizgi vb. uzunlugu olmayanlar
+            if (ad == null || Motor.TurBul(ad) == Tur.Yok) return;
+            bool g;
+            if (!gizli.TryGetValue(e.LayerId, out g))
+            {
+                var l = (LayerTableRecord)t.GetObject(e.LayerId, OpenMode.ForRead);
+                gizli[e.LayerId] = g = l.IsOff || l.IsFrozen;
+            }
+            if (g) { d.Gizli++; return; }
+            try
+            {
+                var x = e.GeometricExtents;
+                d.Ogeler.Add(new Oge
+                {
+                    Ad = ad, Katman = e.Layer, Tur = Motor.TurBul(ad), Id = id,
+                    X = (x.MinPoint.X + x.MaxPoint.X) / 2, Y = (x.MinPoint.Y + x.MaxPoint.Y) / 2,
+                    W = (x.MaxPoint.X - x.MinPoint.X) / 2, H = (x.MaxPoint.Y - x.MinPoint.Y) / 2
+                });
+            }
+            catch (System.Exception) { d.Bozuk++; }
+        }
+
         static void Oku(Durum d)
         {
             var db = Doc.Database;
@@ -138,9 +188,14 @@ namespace SeCount
                 var ms = (BlockTableRecord)t.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
                 var gizli = new Dictionary<ObjectId, bool>();
                 var sinif = RXObject.GetClass(typeof(BlockReference));
+                var isaretler = Tanimlar.Isaretler;
                 foreach (ObjectId id in ms)
                 {
-                    if (!id.ObjectClass.IsDerivedFrom(sinif)) continue;
+                    if (!id.ObjectClass.IsDerivedFrom(sinif))
+                    {
+                        if (isaretler.Count > 0) IsaretOku(d, id, t, isaretler, gizli);
+                        continue;
+                    }
                     var br = t.GetObject(id, OpenMode.ForRead) as BlockReference;
                     if (br == null) continue;
                     string ad = BlokAdi(br, t);
@@ -356,22 +411,44 @@ namespace SeCount
         {
             Calistir((d, ed) =>
             {
+                bool kit = tur == Tanimlar.Kit;
                 var l = new Dictionary<string, string>();
                 while (true)
                 {
-                    var o = new PromptEntityOptions("\n" + tur + " olarak sayılacak bloğu seçin <Enter = bitir>: ");
-                    o.SetRejectMessage("\nBu bir blok değil.");
-                    o.AddAllowedClass(typeof(BlockReference), true);
+                    var o = new PromptEntityOptions(kit
+                        ? "\nKit bloğunu, yazısını ya da çizgisini seçin <Enter = bitir>: "
+                        : "\n" + tur + " olarak sayılacak bloğu seçin <Enter = bitir>: ");
+                    if (!kit)
+                    {
+                        o.SetRejectMessage("\nBu bir blok değil.");
+                        o.AddAllowedClass(typeof(BlockReference), true);
+                    }
                     o.AllowNone = true;
                     var r = ed.GetEntity(o);
                     if (r.Status != PromptStatus.OK) break;
+                    string ad = null;
                     using (var t = Doc.Database.TransactionManager.StartTransaction())
                     {
-                        var ad = BlokAdi((BlockReference)t.GetObject(r.ObjectId, OpenMode.ForRead), t);
-                        if (ad.StartsWith("*")) ed.WriteMessage("\nAdsız blok tanıtılamaz.");
-                        else { l[ad] = tur; ed.WriteMessage("\n" + ad + " → " + tur); }
+                        var e = t.GetObject(r.ObjectId, OpenMode.ForRead) as Entity;
+                        var br = e as BlockReference;
+                        if (br != null) ad = BlokAdi(br, t);
+                        else if (e != null) try { ad = IsaretAdi(e, null); } catch (System.Exception) { }
                         t.Commit();
                     }
+                    if (ad == null) { ed.WriteMessage("\nBu nesne kit olarak tanıtılamaz (blok, yazı ya da çizgi/daire seçin)."); continue; }
+                    if (ad.StartsWith("*")) { ed.WriteMessage("\nAdsız blok tanıtılamaz."); continue; }
+                    // Armaturu yanlislikla kit yapma
+                    var eski = l.ContainsKey(ad) ? l[ad] : Tanimlar.Bul(ad);
+                    if (kit && (eski == Tanimlar.Armatur || eski == Tanimlar.Kitli))
+                    {
+                        var s = new PromptKeywordOptions("\n" + ad + " şu an " + eski + ". Kit yapılsın mı") { AllowNone = true };
+                        s.Keywords.Add("Evet"); s.Keywords.Add("Hayir");
+                        s.Keywords.Default = "Hayir";
+                        var kr = ed.GetKeywords(s);
+                        if (kr.Status != PromptStatus.OK || kr.StringResult != "Evet") continue;
+                    }
+                    l[ad] = tur;
+                    ed.WriteMessage("\n" + ad + " → " + tur);
                 }
                 if (l.Count == 0) return;
                 Tanimlar.Ayarla(l);
@@ -415,6 +492,7 @@ namespace SeCount
                 }
                 t.Commit();
             }
+            foreach (var ad in Tanimlar.Isaretler) adet[ad] = d.Ogeler.Count(o => o.Ad == ad);
             if (adet.Count == 0) { ed.WriteMessage("\nÇizimde blok yok."); return; }
             var b = new BlokPencere(adet);
             new System.Windows.Interop.WindowInteropHelper(b.Pencere).Owner = CadApp.MainWindow.Handle;

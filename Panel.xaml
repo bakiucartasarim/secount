@@ -18,6 +18,14 @@
     <Style x:Key="Komut" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Setter Property="Background" Value="White"/><Setter Property="MinWidth" Value="96"/>
     </Style>
+    <Style x:Key="Arac" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="White"/><Setter Property="Padding" Value="4,5"/><Setter Property="Margin" Value="0,0,5,0"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style x:Key="Simge" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="#2563EB"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,5,0"/>
+    </Style>
     <Style TargetType="DataGridColumnHeader">
       <Setter Property="Background" Value="#EEF1F5"/><Setter Property="Foreground" Value="#6B7280"/>
       <Setter Property="Padding" Value="8,5"/><Setter Property="FontSize" Value="11"/>
@@ -45,7 +53,7 @@
       <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#B45309"/></Style>
   </UserControl.Resources>
   <ScrollViewer x:Name="Kaydirma" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="10">
-  <Grid Height="{Binding ViewportHeight, ElementName=Kaydirma}" MinHeight="920">
+  <Grid Height="{Binding ViewportHeight, ElementName=Kaydirma}" MinHeight="840">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="120"/>
       <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
@@ -81,23 +89,41 @@
         <TextBlock Text="BLOK TANIMLARI" FontSize="10" Foreground="#6B7280" Margin="0,0,0,5"/>
         <WrapPanel>
           <Button x:Name="ArmTanit" Content="Armatür tanıt" Background="White" ToolTip="Çizimde tıklanan blok adı armatür sayılır"/>
-          <Button x:Name="KitTanit" Content="Kit tanıt" Background="White" ToolTip="Çizimde tıklanan blok adı acil kit sayılır"/>
+          <Button x:Name="KitTanit" Content="Kit tanıt" Background="White" ToolTip="Kit bloğunu, kit yazısını ya da kit çizgisini/dairesini tıklayın"/>
           <Button x:Name="Bloklar" Content="Blok listesi" Background="White" ToolTip="Çizimdeki bütün bloklar ve nasıl sayıldıkları"/>
         </WrapPanel>
       </StackPanel>
     </Border>
-    <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="8,6,2,2" Margin="0,0,0,10">
+    <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="8,6" Margin="0,0,0,8" Background="#F8FAFC">
       <StackPanel>
-        <TextBlock Text="MÜKERRER KONTROLÜ" FontSize="10" Foreground="#1D4ED8" Margin="0,0,0,5"/>
-        <WrapPanel>
-          <Button x:Name="Mukerrer" Style="{StaticResource Komut}" ToolTip="Sıradaki üst üste binen gruba git ve seç">
-            <StackPanel><TextBlock Text="Mükerrere git" FontWeight="Bold" Foreground="#1D4ED8" HorizontalAlignment="Center"/>
-              <TextBlock Text="Sıradakini göster" FontSize="10" Foreground="#6B7280" HorizontalAlignment="Center"/></StackPanel></Button>
-          <Button x:Name="Fazla" Style="{StaticResource Komut}" ToolTip="Her gruptan birini bırakıp fazlaları seçer; silmez">
-            <StackPanel><TextBlock Text="Fazlaları seç" FontWeight="Bold" Foreground="#1D4ED8" HorizontalAlignment="Center"/>
-              <TextBlock Text="Silmez, seçer" FontSize="10" Foreground="#6B7280" HorizontalAlignment="Center"/></StackPanel></Button>
-        </WrapPanel>
-        <WrapPanel Margin="0,0,0,4">
+        <DockPanel Margin="0,0,0,5">
+          <TextBlock Text="MÜKERRER" FontSize="10" Foreground="#6B7280"/>
+          <TextBlock x:Name="AOzet" FontSize="10" Foreground="#2563EB" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <Button x:Name="Mukerrer" Style="{StaticResource Arac}" ToolTip="Sıradaki üst üste binen gruba git ve seç">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Simge}" Text="&#xE721;"/><TextBlock Text="Sıradakine git"/></StackPanel></Button>
+          <Button x:Name="Fazla" Grid.Column="1" Style="{StaticResource Arac}" ToolTip="Her gruptan birini bırakıp fazlaları seçer; silmez">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Simge}" Text="&#xE762;"/><TextBlock Text="Fazlaları seç"/></StackPanel></Button>
+          <ToggleButton x:Name="AAc" Grid.Column="2" Width="30" Cursor="Hand" ToolTip="Mükerrer ayarları">
+            <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+              <Border x:Name="b" Background="White" BorderBrush="#D5DBE3" BorderThickness="1" CornerRadius="5">
+                <TextBlock x:Name="s" Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#6B7280"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#F1F5F9"/></Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="b" Property="Background" Value="#DBEAFE"/><Setter TargetName="b" Property="BorderBrush" Value="#93C5FD"/>
+                  <Setter TargetName="s" Property="Foreground" Value="#2563EB"/></Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate></ToggleButton.Template>
+          </ToggleButton>
+        </Grid>
+        <WrapPanel Margin="0,7,0,0">
+          <WrapPanel.Style><Style TargetType="WrapPanel"><Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers><DataTrigger Binding="{Binding IsChecked, ElementName=AAc}" Value="True">
+              <Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></WrapPanel.Style>
           <CheckBox x:Name="ADus" Content="Sayımdan düş" VerticalContentAlignment="Center" Margin="0,2,12,2"/>
           <CheckBox x:Name="AKatman" Content="Farklı katman dahil" VerticalContentAlignment="Center" Margin="0,2,12,2"/>
           <StackPanel Orientation="Horizontal">

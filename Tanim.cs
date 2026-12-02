@@ -36,8 +36,43 @@ namespace SeCount
             }
         }
 
+        // --- Blok olmayan kit isaretleri: yazi ve cizgi/sekil ---
+        public const string YaziOn = "YAZI: ", SekilOn = "ŞEKİL: ";
+
+        public static bool Isaret(string ad) { return ad.StartsWith(YaziOn, StringComparison.Ordinal) || ad.StartsWith(SekilOn, StringComparison.Ordinal); }
+
+        public static List<string> Isaretler { get { return Liste.Keys.Where(Isaret).ToList(); } }
+
+        public static string YaziAd(string metin)
+        {
+            return YaziOn + string.Join(" ", Motor.Sade(metin).Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+        }
+
+        // tip|renk|uzunluk|katman (katmanda | olabilir, o yuzden sonda)
+        public static string SekilAd(string tip, int renk, double uzunluk, string katman)
+        {
+            return SekilOn + tip + "|" + renk + "|" + uzunluk.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "|" + katman;
+        }
+
+        // Ayni tip, renk, katman ve %1 icinde ayni uzunluk
+        public static string SekilBul(IEnumerable<string> isaretler, string tip, int renk, double uzunluk, string katman)
+        {
+            foreach (var ad in isaretler)
+            {
+                if (!ad.StartsWith(SekilOn, StringComparison.Ordinal)) continue;
+                var p = ad.Substring(SekilOn.Length).Split(new[] { '|' }, 4);
+                double u;
+                if (p.Length == 4 && p[0] == tip && p[1] == renk.ToString() &&
+                    string.Equals(p[3], katman, StringComparison.OrdinalIgnoreCase) &&
+                    double.TryParse(p[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out u) &&
+                    Math.Abs(u - uzunluk) <= Math.Max(u * 0.01, 0.01)) return ad;
+            }
+            return null;
+        }
+
         static string Kural(string ad)
         {
+            if (Isaret(ad)) return Yok;
             var t = Motor.TurKural(ad);
             return t == Tur.Armatur ? Armatur : t == Tur.Kit ? Kit : t == Tur.Ek ? Ek : Yok;
         }

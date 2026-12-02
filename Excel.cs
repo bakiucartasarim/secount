@@ -138,6 +138,7 @@ namespace SeCount
                 r++;
             }
             w.Cells[r++, 1].Value2 = "Bölge dışında kalan blok (lejant dahil): " + s.Disarida;
+            w.Cells[r++, 1].Value2 = "Kiti olan armatürle birleşen kit işareti: " + s.Birlesen;
             w.Cells[r, 1].Value2 = "Birden fazla bölgede sayılan blok: " + s.Cakisan;
         }
 

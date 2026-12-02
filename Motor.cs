@@ -12,6 +12,7 @@ namespace SeCount
     public class Oge
     {
         public string Ad, Katman = ""; public Tur Tur; public double X, Y; public object Id;
+        public double W, H;      // yazi/sekil isaretinin yari boyutlari
     }
 
     public class Bolge
@@ -55,7 +56,7 @@ namespace SeCount
         public Dictionary<Oge, Oge> Kitler = new Dictionary<Oge, Oge>();   // armatur -> kiti
         public List<Ustuste> Ustusteler = new List<Ustuste>();
         public List<Oge> Fazlalar { get { return Ustusteler.Where(u => u.Tur == Motor.Mukerrer).SelectMany(u => u.Ogeler.Skip(1)).ToList(); } }
-        public int Disarida, Cakisan;
+        public int Disarida, Cakisan, Birlesen;
     }
 
     public static class Motor
@@ -68,7 +69,7 @@ namespace SeCount
         const string SensorNet = "VARLIK SENSÖRÜ (L2 KİTLİ HARİÇ)";
         const string SensorHam = "VARLIK SENSÖRÜ (ÇİZİMDEKİ)";
 
-        static string Sade(string s)
+        public static string Sade(string s)
         {
             return s.ToUpper(Tr).Replace('İ', 'I').Replace('Ö', 'O').Replace('Ü', 'U')
                     .Replace('Ş', 'S').Replace('Ç', 'C').Replace('Ğ', 'G').Trim();
@@ -112,7 +113,7 @@ namespace SeCount
             var arm = icerik.Where(o => o.Tur == Tur.Armatur && !KendindenKitli(o.Ad)).OrderBy(o => o.X).ToList();
             var xs = arm.Select(o => o.X).ToArray();
             var ciftler = new List<Tuple<double, Oge, Oge>>();
-            var kitler = icerik.Where(o => o.Tur == Tur.Kit).ToList();
+            var kitler = icerik.Where(o => o.Tur == Tur.Kit && !Tanimlar.Isaret(o.Ad)).ToList();
             foreach (var k in kitler)
             {
                 int i = Array.BinarySearch(xs, k.X - Mesafe);
@@ -130,6 +131,24 @@ namespace SeCount
                 if (!bagli.Contains(c.Item2) && !kitli.Contains(c.Item3))
                 { bagli.Add(c.Item2); kitli.Add(c.Item3); s.Kitler[c.Item3] = c.Item2; }
             s.Supheli.AddRange(kitler.Where(k => !bagli.Contains(k)));
+            // Yazi/sekil isareti en yakin armature baglanir; o armaturde kit varsa ayni kit sayilir
+            foreach (var k in icerik.Where(o => o.Tur == Tur.Kit && Tanimlar.Isaret(o.Ad)))
+            {
+                Oge en = null;
+                double enKutu = Mesafe, enMerkez = 0;
+                foreach (var o in arm)
+                {
+                    double dx = Math.Abs(o.X - k.X), dy = Math.Abs(o.Y - k.Y);
+                    double bx = Math.Max(dx - k.W, 0), by = Math.Max(dy - k.H, 0);
+                    double kutu = Math.Sqrt(bx * bx + by * by), merkez = Math.Sqrt(dx * dx + dy * dy);
+                    if (kutu > Mesafe) continue;
+                    if (en == null || kutu < enKutu - 1e-6 || (kutu < enKutu + 1e-6 && merkez < enMerkez))
+                    { en = o; enKutu = kutu; enMerkez = merkez; }
+                }
+                if (en == null) s.Supheli.Add(k);
+                else if (!kitli.Add(en)) s.Birlesen++;
+                else s.Kitler[en] = k;
+            }
             return kitli;
         }
 

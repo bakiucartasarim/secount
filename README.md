@@ -18,9 +18,10 @@ armatüre bağlar ve biçimli Excel verir. Çizime hiçbir şey yazmaz.
 - **Çizimde seç:** seçili pozun ürünlerini bağlı kitleriyle seçer.
 - **Şüpheliye git:** armatüre bağlanamayan kiti, yakınındaki ürünü ve kitini seçer.
 - **HS / HSE:** örnek nesnelerin benzerlerini / gösterilen iki bloğun benzerlerini birlikte seçer (LISP gerekmez).
-- **Mükerrere git / Fazlaları seç:** üst üste binen blokları gösterir / fazlaları seçer (silmez).
-- **Sayımdan düş, Farklı katman dahil, Tolerans:** mükerrer sayım seçenekleri.
-- **Armatür tanıt / Kit tanıt:** tıklanan bloğun adı o türde sayılır. **Blok listesi:** bütün bloklar; Armatür, Kendinden kitli,
+- **Mükerrer → Sıradakine git / Fazlaları seç:** üst üste binen blokları gösterir / fazlaları seçer (silmez).
+- **Sayımdan düş, Farklı katman dahil, Tolerans:** mükerrer sayım seçenekleri (dişli düğmesiyle açılır).
+- **Armatür tanıt / Kit tanıt:** tıklanan bloğun adı o türde sayılır. Kit blok yerine yazı (aynı metin) ya da
+  çizgi/daire (aynı tip, renk, katman, uzunluk) de olabilir; aynı armatürdeki yazı ve şekil tek kit sayılır. **Blok listesi:** bütün bloklar; Armatür, Kendinden kitli,
   Kit, Ek, Sayma seçilir. Çizimde tanınan blok yoksa liste kendiliğinden açılır. Tanımlar `%APPDATA%\SeCount\tanimlar.txt` dosyasında saklanır.
 - **Yeniden oku:** çizim değiştiyse blokları tekrar okur.
 

@@ -88,6 +88,8 @@ namespace SeCount
             dolduruluyor = true;
             Bul<CheckBox>("ADus").IsChecked = Motor.Ayar.MukerrerDus;
             Bul<CheckBox>("AKatman").IsChecked = Motor.Ayar.FarkliKatman;
+            Bul<TextBlock>("AOzet").Text = (Motor.Ayar.MukerrerDus ? "sayımdan düşülüyor" : "sayıma dahil") + " · " +
+                (Motor.Ayar.FarkliKatman ? "" : "aynı katman · ") + "tol. " + Motor.Ayar.Tolerans;
             var c = Bul<ComboBox>("ATol");
             foreach (var i in c.Items) if (Sayi(i) == Motor.Ayar.Tolerans) c.SelectedItem = i;
             dolduruluyor = false;
@@ -124,6 +126,7 @@ namespace SeCount
             int ck = s.Ustusteler.Count(t => t.Tur == Motor.Cakisma), yk = s.Ustusteler.Count(t => t.Tur == Motor.Yakin);
             if (ck > 0) u.Add("⚠ " + ck + " yerde farklı pozlar üst üste (sayıldı).");
             if (yk > 0) u.Add(yk + " yerde aynı blok çok yakın (sayıldı).");
+            if (s.Birlesen > 0) u.Add(s.Birlesen + " kit işareti, kiti olan armatürle birleşti (1 kit sayıldı).");
             if (s.Cakisan > 0) u.Add("⚠ " + s.Cakisan + " blok birden fazla bölgede, çift sayıldı.");
             if (Durum.Bolgeler.Count > 0 && s.Disarida > 0) u.Add(s.Disarida + " blok bölge dışında (lejant dahil).");
             if (Durum.Gizli > 0) u.Add(Durum.Gizli + " blok kapalı/donuk katmanda, sayılmadı.");
