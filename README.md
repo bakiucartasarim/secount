@@ -21,7 +21,7 @@ armatüre bağlar ve biçimli Excel verir. Çizime hiçbir şey yazmaz.
 - **Mükerrere git / Fazlaları seç:** üst üste binen blokları gösterir / fazlaları seçer (silmez).
 - **Sayımdan düş, Farklı katman dahil, Tolerans:** mükerrer sayım seçenekleri.
 - **Armatür tanıt / Kit tanıt:** tıklanan bloğun adı o türde sayılır. **Blok listesi:** bütün bloklar; Armatür, Kendinden kitli,
-  Kit, Ek, Sayma seçilir. Tanımlar `%APPDATA%\SeCount\tanimlar.txt` dosyasında saklanır.
+  Kit, Ek, Sayma seçilir. Çizimde tanınan blok yoksa liste kendiliğinden açılır. Tanımlar `%APPDATA%\SeCount\tanimlar.txt` dosyasında saklanır.
 - **Yeniden oku:** çizim değiştiyse blokları tekrar okur.
 
 ## Kurallar

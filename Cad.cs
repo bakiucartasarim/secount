@@ -218,6 +218,7 @@ namespace SeCount
             if (r.Status == PromptStatus.OK && r.StringResult.Trim() != "") b.Ad = r.StringResult.Trim();
             d.Bolgeler.Add(b);
             d.Hesapla();
+            TanimIste(d, ed);
             Ciz(d, ed);
         }
 
@@ -294,7 +295,7 @@ namespace SeCount
         public void Cerceve() { Calistir((d, ed) => Ciz(d, ed)); }
 
         [CommandMethod("SC_YENILE")]
-        public void Yenile() { Calistir((d, ed) => { Oku(d); d.Hesapla(); }); }
+        public void Yenile() { Calistir((d, ed) => { Oku(d); d.Hesapla(); TanimIste(d, ed); }); }
 
         [CommandMethod("SC_GOSTER", CommandFlags.Modal | CommandFlags.Redraw)]
         public void Goster()
@@ -385,40 +386,47 @@ namespace SeCount
         public void KitTanit() { Tanit(Tanimlar.Kit); }
 
         [CommandMethod("SC_BLOKLAR")]
-        public void Bloklar()
+        public void Bloklar() { Calistir((d, ed) => BlokSec(d, ed)); }
+
+        // Cizimde hic taninan blok yoksa listeyi acar
+        static void TanimIste(Durum d, Editor ed)
         {
-            Calistir((d, ed) =>
+            if (d.Ogeler.Count > 0) return;
+            ed.WriteMessage("\nBu çizimde tanınan blok yok: armatürleri listeden seçip Kaydet'e basın.");
+            BlokSec(d, ed);
+        }
+
+        static void BlokSec(Durum d, Editor ed)
+        {
+            var adet = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var db = Doc.Database;
+            using (var t = db.TransactionManager.StartTransaction())
             {
-                var adet = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-                var db = Doc.Database;
-                using (var t = db.TransactionManager.StartTransaction())
+                var ms = (BlockTableRecord)t.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
+                foreach (ObjectId id in ms)
                 {
-                    var ms = (BlockTableRecord)t.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
-                    foreach (ObjectId id in ms)
-                    {
-                        var br = t.GetObject(id, OpenMode.ForRead) as BlockReference;
-                        if (br == null) continue;
-                        var ad = BlokAdi(br, t);
-                        if (ad.StartsWith("*")) continue;
-                        int n;
-                        adet.TryGetValue(ad, out n);
-                        adet[ad] = n + 1;
-                    }
-                    t.Commit();
+                    var br = t.GetObject(id, OpenMode.ForRead) as BlockReference;
+                    if (br == null) continue;
+                    var ad = BlokAdi(br, t);
+                    if (ad.StartsWith("*")) continue;
+                    int n;
+                    adet.TryGetValue(ad, out n);
+                    adet[ad] = n + 1;
                 }
-                if (adet.Count == 0) { ed.WriteMessage("\nÇizimde blok yok."); return; }
-                var b = new BlokPencere(adet);
-                new System.Windows.Interop.WindowInteropHelper(b.Pencere).Owner = CadApp.MainWindow.Handle;
-                b.Pencere.Loaded += (o, e) =>
-                {
-                    var h = System.Windows.PresentationSource.FromVisual(b.Pencere) as System.Windows.Interop.HwndSource;
-                    if (h != null) h.CompositionTarget.RenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
-                };
-                b.Pencere.ShowDialog();
-                if (!b.Kaydedildi) return;
-                b.Uygula();
-                TanimDegisti(d);
-            });
+                t.Commit();
+            }
+            if (adet.Count == 0) { ed.WriteMessage("\nÇizimde blok yok."); return; }
+            var b = new BlokPencere(adet);
+            new System.Windows.Interop.WindowInteropHelper(b.Pencere).Owner = CadApp.MainWindow.Handle;
+            b.Pencere.Loaded += (o, e) =>
+            {
+                var h = System.Windows.PresentationSource.FromVisual(b.Pencere) as System.Windows.Interop.HwndSource;
+                if (h != null) h.CompositionTarget.RenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+            };
+            b.Pencere.ShowDialog();
+            if (!b.Kaydedildi) return;
+            b.Uygula();
+            TanimDegisti(d);
         }
 
         // Mukerrer > cakisma > yakin sirasiyla gezer; hicbir sey silmez
@@ -427,6 +435,7 @@ namespace SeCount
         {
             Calistir((d, ed) =>
             {
+                TanimIste(d, ed);
                 if (d.Bolgeler.Count == 0 && d.Sonuc.Ustusteler.Count == 0) d.Hesapla();
                 var l = d.Sonuc.Ustusteler;
                 if (l.Count == 0) { ed.WriteMessage("\nÜst üste binen blok yok."); return; }
@@ -444,6 +453,7 @@ namespace SeCount
         {
             Calistir((d, ed) =>
             {
+                TanimIste(d, ed);
                 if (d.Bolgeler.Count == 0 && d.Sonuc.Ustusteler.Count == 0) d.Hesapla();
                 var f = d.Sonuc.Fazlalar;
                 ed.SetImpliedSelection(Idler(f));
