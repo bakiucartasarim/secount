@@ -57,6 +57,8 @@
       <Button x:Name="Sil" Content="Bölgeyi çıkar"/>
       <Button x:Name="Cerceve" Content="Çerçeveler"/>
       <Button x:Name="Yenile" Content="Yeniden oku"/>
+      <Button x:Name="HS" Content="HS" ToolTip="Örnek nesnelerin benzerlerini seç"/>
+      <Button x:Name="HSE" Content="HSE" ToolTip="İki blok göster, ikisinin benzerlerini birlikte seç"/>
     </WrapPanel>
     <DataGrid x:Name="Bolgeler" Grid.Row="2">
       <DataGrid.Columns>
@@ -87,8 +89,6 @@
       <Button x:Name="ExcelB" Content="Excel'e aktar" Background="#2E8B57" FontWeight="SemiBold"/>
       <Button x:Name="Goster" Content="Çizimde seç"/>
       <Button x:Name="SupheliB" Content="Şüpheliye git"/>
-      <Button x:Name="HS" Content="HS" ToolTip="Örnek nesnelerin benzerlerini seç"/>
-      <Button x:Name="HSE" Content="HSE" ToolTip="İki blok göster, ikisinin benzerlerini birlikte seç"/>
     </WrapPanel>
   </Grid>
 </UserControl>
